@@ -53,4 +53,27 @@ public class LobbyCameraSwitch : MonoBehaviour
         lobbyCamera.SetActive(!playing);
         gameplayCamera.SetActive(playing);
     }
+
+    private bool _enforce;
+
+    private void Update()
+    {
+        // BUILD-ONLY STUCK-CAMERA FIX: the lobby camera (depth 0) beats the
+        // gameplay rigs (depth -1) whenever both are active, so ANY code path
+        // that re-enables it during a match (the title screen's pan coroutine
+        // calling SetActive(true), a stray scene edit, a race) freezes the
+        // view on the lobby while the match runs perfectly underneath — the
+        // exported build showed exactly this while Editor testing didn't.
+        // Enforce the phase state every frame: set-active calls on inactive
+        // objects are nearly free, and this makes the camera state a pure
+        // function of GameManager state — no ordering races possible.
+        var gm = GameManager.Instance;
+        bool playing = gm != null && gm.CurrentState.Value == GameState.Playing;
+        bool wantLobbyOn = !playing;
+
+        if (lobbyCamera != null && lobbyCamera.activeSelf != wantLobbyOn)
+            lobbyCamera.SetActive(wantLobbyOn);
+        if (gameplayCamera != null && gameplayCamera.activeSelf == wantLobbyOn)
+            gameplayCamera.SetActive(!wantLobbyOn);
+    }
 }

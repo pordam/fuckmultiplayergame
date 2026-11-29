@@ -1,35 +1,16 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/NewUSSFile.uss?fileID=7433441132597879392&amp;guid=e6b15c5266bff3b4e905d4623228ceb6&amp;type=3#NewUSSFile"/>
     <ui:VisualElement name="hud-root" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0);">
-
-        <!-- Dot crosshair — styled entirely via USS #crosshair -->
         <ui:VisualElement name="crosshair"/>
-
-        <!-- ESC pause panel -->
-        <ui:VisualElement name="pause-panel" style="display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(8, 8, 14, 0.88);">
-
-            <ui:VisualElement name="pause-card" style="background-color: rgb(24, 24, 24); width: 500px; border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0; align-items: stretch; overflow: hidden;">
-
-                <!-- Card content -->
-                <ui:VisualElement style="padding-top: 32px; padding-right: 32px; padding-bottom: 32px; padding-left: 32px; align-items: stretch;">
-                    <ui:Label text="Settings" style="color: rgb(240, 240, 248); font-size: 30px; -unity-font-style: bold; -unity-text-align: upper-center; margin-bottom: 24px;"/>
-
-                    <!-- MOUSE SENSITIVITY -->
-                    <ui:VisualElement name="sens-row" style="margin-bottom: 24px;">
-                        <ui:Label text="Mouse Sensitivity" style="color: rgb(240, 240, 248); font-size: 18px; -unity-font-style: bold; margin-bottom: 6px;"/>
-                        <ui:VisualElement style="flex-direction: row; align-items: center;">
-                            <ui:Slider name="sens-slider" low-value="0.1" high-value="3" value="1" show-input-field="true" style="flex-grow: 1;"/>
-                        </ui:VisualElement>
-                        <ui:Label name="sens-hint" text="Hotkeys: [ lower / ] raise" style="color: rgb(150, 150, 165); font-size: 13px; margin-top: 4px;"/>
-                    </ui:VisualElement>
-
-                    <ui:Label text="Voice Players" style="color: rgb(240, 240, 248); font-size: 18px; -unity-font-style: bold; margin-bottom: 8px;"/>
-                    <ui:ScrollView name="player-list" style="max-height: 200px; margin-bottom: 16px;"/>
-                    <ui:Button name="pause-leave-btn" text="Leave Game" style="height: 60px; font-size: 22px; color: rgb(255, 255, 255); background-color: rgb(245, 78, 106); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;"/>
+        <ui:VisualElement name="pause-panel" style="display: flex; position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(8, 8, 14, 0.88);">
+            <ui:VisualElement name="pause-card" style="background-color: rgb(24, 24, 24); width: 500px; border-top-left-radius: 16px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-bottom-left-radius: 16px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0; align-items: stretch; overflow: hidden;"/>
+            <ui:Image picking-mode="Ignore" style="background-image: url(&quot;project://database/Assets/Sprites/SETTINNG.png?fileID=2800000&amp;guid=0e7a2245d4ab5e84da53e28c5f286b44&amp;type=3#SETTINNG&quot;); height: 1090px; width: 1920px; position: absolute; top: -7px; left: 3px;"/>
+            <ui:VisualElement name="VisualElement" style="padding-top: 32px; padding-right: 32px; padding-bottom: 32px; padding-left: 32px; align-items: stretch; background-color: rgba(76, 76, 76, 0); background-image: none; width: 664px; position: absolute; top: 358px; left: 710px; height: 180px;">
+                <ui:VisualElement name="sens-row" style="margin-bottom: 24px;">
+                    <ui:Slider name="sens-slider" low-value="0.1" high-value="3" value="1" show-input-field="true" style="flex-grow: 1; position: absolute; width: 448px; top: 33px; left: 166px; height: 55px;"/>
                 </ui:VisualElement>
-
             </ui:VisualElement>
+            <ui:Button name="pause-leave-btn" text="" style="height: 144px; font-size: 22px; color: rgb(255, 255, 255); background-color: rgba(245, 78, 106, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; position: absolute; top: 644px; left: 853px; background-image: url(&quot;project://database/Assets/Sprites/quit.png?fileID=2052090133&amp;guid=2caf3faa9e67b994c98de0ce5a52bba1&amp;type=3#quit_0&quot;); width: 345px;"/>
         </ui:VisualElement>
-
     </ui:VisualElement>
 </ui:UXML>
