@@ -46,6 +46,11 @@ public class TitleScreen : MonoBehaviour
 
     void Start()
     {
+        // GAME SETTINGS BOOT: FPS cap (144, no VSync = low input latency) +
+        // saved mouse sensitivity pushed to any already-live camera rigs.
+        GameSettings.ApplyFpsCap();
+        GameSettings.SetSensitivity(GameSettings.Sensitivity);
+
         var canvas = GetComponent<Canvas>();
         if (canvas == null)
         {

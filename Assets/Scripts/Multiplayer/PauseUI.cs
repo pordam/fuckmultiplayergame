@@ -82,6 +82,34 @@ public class PauseUI : MonoBehaviour
         if (!_isPlaying) return;
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             TogglePause();
+
+        // SENSITIVITY HOTKEYS: [ lower, ] raise (10% steps), works any time
+        // during the match — no pause needed. Feedback via the pause label if
+        // open, otherwise the change is instantly felt on the camera.
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.leftBracketKey.wasPressedThisFrame)
+                NudgeSensitivity(-0.1f);
+            else if (Keyboard.current.rightBracketKey.wasPressedThisFrame)
+                NudgeSensitivity(+0.1f);
+        }
+    }
+
+    [Header("Sensitivity")]
+    [Tooltip("Live label showing current sensitivity when the pause menu is open. Optional.")]
+    [SerializeField] private Label _sensLabel;
+
+    private void NudgeSensitivity(float delta)
+    {
+        GameSettings.SetSensitivity(GameSettings.Sensitivity + delta);
+        Debug.Log($"[Settings] Mouse sensitivity: {GameSettings.Sensitivity:F2}x ([ / ] to adjust)");
+        UpdateSensLabel();
+    }
+
+    private void UpdateSensLabel()
+    {
+        if (_sensLabel == null) return;
+        _sensLabel.text = $"Mouse sensitivity: {GameSettings.Sensitivity:F2}x   ([ / ] to adjust)";
     }
 
     private void TogglePause()
@@ -93,6 +121,7 @@ public class PauseUI : MonoBehaviour
         if (_isPaused)
         {
             RefreshPlayerList();
+            UpdateSensLabel();
             _pausePanel.style.display = DisplayStyle.Flex;
             _pausePanel.pickingMode = PickingMode.Position; // clickable while open
             UnityEngine.Cursor.lockState = CursorLockMode.None;

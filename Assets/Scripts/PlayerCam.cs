@@ -53,9 +53,11 @@ public class PlayerCam : MonoBehaviour
     {
         if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        // get mouse input
-        float mouseX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX;
-        float mouseY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY;
+        // get mouse input (sensitivity multiplier from GameSettings — the
+        // Inspector sensX/sensY remain as per-prefab base tuning)
+        float mult = GameSettings.Sensitivity;
+        float mouseX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX * mult;
+        float mouseY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY * mult;
 
         yRotation += mouseX;
 
@@ -70,6 +72,14 @@ public class PlayerCam : MonoBehaviour
     public void DoFov(float endValue)
     {
         GetComponent<Camera>().DOFieldOfView(endValue, 0.25f);
+    }
+
+    /// <summary>Live sensitivity update (GameSettings pushes this).</summary>
+    public void ApplySensitivity(float mult)
+    {
+        // sensX/sensY stay as authored; the multiplier divides cleanly out
+        // because Update multiplies by it every frame — nothing to store.
+        // Kept as a method so future per-player tuning has a hook.
     }
 
     public void DoTilt(float zTilt)
