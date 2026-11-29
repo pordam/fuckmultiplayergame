@@ -26,8 +26,21 @@ public class PauseUI : MonoBehaviour
         _pausePanel = root.Q<VisualElement>("pause-panel");
         _playerList = root.Q<ScrollView>("player-list");
         _leaveBtn = root.Q<Button>("pause-leave-btn");
+        _sensSlider = root.Q<Slider>("sens-slider");
 
         if (_leaveBtn != null) _leaveBtn.clicked += OnLeaveClicked;
+
+        // SENSITIVITY SLIDER: live-tunes the mouse sensitivity. SetValueWithout
+        // Notify isn't needed here (user drag = apply); clamp steps to 0.05 so
+        // tiny drags still register. Initialized to the saved value.
+        if (_sensSlider != null)
+        {
+            _sensSlider.lowValue = 0.1f;
+            _sensSlider.highValue = 3f;
+            _sensSlider.SetValueWithoutNotify(GameSettings.Sensitivity);
+            _sensSlider.RegisterValueChangedCallback(e =>
+                SetSensitivity((float)e.newValue));
+        }
 
         GameManager.OnGameStarted += OnGameStarted;
         GameManager.OnGameReturned += OnGameReturned;
@@ -99,17 +112,28 @@ public class PauseUI : MonoBehaviour
     [Tooltip("Live label showing current sensitivity when the pause menu is open. Optional.")]
     [SerializeField] private Label _sensLabel;
 
+    private Slider _sensSlider;
+
     private void NudgeSensitivity(float delta)
     {
-        GameSettings.SetSensitivity(GameSettings.Sensitivity + delta);
-        Debug.Log($"[Settings] Mouse sensitivity: {GameSettings.Sensitivity:F2}x ([ / ] to adjust)");
-        UpdateSensLabel();
+        SetSensitivity(GameSettings.Sensitivity + delta);
     }
 
-    private void UpdateSensLabel()
+    private void SetSensitivity(float value)
     {
-        if (_sensLabel == null) return;
-        _sensLabel.text = $"Mouse sensitivity: {GameSettings.Sensitivity:F2}x   ([ / ] to adjust)";
+        GameSettings.SetSensitivity(value);
+        Debug.Log($"[Settings] Mouse sensitivity: {GameSettings.Sensitivity:F2}x ([ / ] to adjust)");
+        UpdateSensUI();
+    }
+
+    /// <summary>Pushes the current value into the pause slider (without
+    /// re-triggering its callback) and updates the label, if present.</summary>
+    private void UpdateSensUI()
+    {
+        if (_sensSlider != null)
+            _sensSlider.SetValueWithoutNotify(GameSettings.Sensitivity);
+        if (_sensLabel != null)
+            _sensLabel.text = $"Mouse sensitivity: {GameSettings.Sensitivity:F2}x   ([ / ] to adjust)";
     }
 
     private void TogglePause()
@@ -121,7 +145,7 @@ public class PauseUI : MonoBehaviour
         if (_isPaused)
         {
             RefreshPlayerList();
-            UpdateSensLabel();
+            UpdateSensUI();
             _pausePanel.style.display = DisplayStyle.Flex;
             _pausePanel.pickingMode = PickingMode.Position; // clickable while open
             UnityEngine.Cursor.lockState = CursorLockMode.None;

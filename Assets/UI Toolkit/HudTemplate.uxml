@@ -12,8 +12,19 @@
 
                 <!-- Card content -->
                 <ui:VisualElement style="padding-top: 32px; padding-right: 32px; padding-bottom: 32px; padding-left: 32px; align-items: stretch;">
-                    <ui:Label text="Audio Settings" style="color: rgb(240, 240, 248); font-size: 30px; -unity-font-style: bold; -unity-text-align: upper-center; margin-bottom: 24px;"/>
-                    <ui:ScrollView name="player-list" style="max-height: 250px; margin-bottom: 16px;"/>
+                    <ui:Label text="Settings" style="color: rgb(240, 240, 248); font-size: 30px; -unity-font-style: bold; -unity-text-align: upper-center; margin-bottom: 24px;"/>
+
+                    <!-- MOUSE SENSITIVITY -->
+                    <ui:VisualElement name="sens-row" style="margin-bottom: 24px;">
+                        <ui:Label text="Mouse Sensitivity" style="color: rgb(240, 240, 248); font-size: 18px; -unity-font-style: bold; margin-bottom: 6px;"/>
+                        <ui:VisualElement style="flex-direction: row; align-items: center;">
+                            <ui:Slider name="sens-slider" low-value="0.1" high-value="3" value="1" show-input-field="true" style="flex-grow: 1;"/>
+                        </ui:VisualElement>
+                        <ui:Label name="sens-hint" text="Hotkeys: [ lower / ] raise" style="color: rgb(150, 150, 165); font-size: 13px; margin-top: 4px;"/>
+                    </ui:VisualElement>
+
+                    <ui:Label text="Voice Players" style="color: rgb(240, 240, 248); font-size: 18px; -unity-font-style: bold; margin-bottom: 8px;"/>
+                    <ui:ScrollView name="player-list" style="max-height: 200px; margin-bottom: 16px;"/>
                     <ui:Button name="pause-leave-btn" text="Leave Game" style="height: 60px; font-size: 22px; color: rgb(255, 255, 255); background-color: rgb(245, 78, 106); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;"/>
                 </ui:VisualElement>
 
