@@ -268,7 +268,6 @@ public class PlayerThrowing : NetworkBehaviour
             Send = new ClientRpcSendParams { TargetClientIds = new[] { victimId } }
         };
         PushVictimClientRpc(dir, pushVictimForce * scale, pushVictimUp, pushStun, rpcParams);
-        Debug.Log($"[Push] {name} pushed {victim.name} (dir={dir}, scale={scale:F2})");
     }
 
     /// <summary>Dash relay: the pusher's dash is owner-authoritative locally,
@@ -280,7 +279,6 @@ public class PlayerThrowing : NetworkBehaviour
     {
         // Intentionally physics-free (position sync handles the visuals).
         // Kept server-side so the push event is auditable in one place.
-        Debug.Log($"[Push] {name} dashed (charge={charge:F2})");
     }
 
     /// <summary>Runs ON THE VICTIM'S MACHINE (targeted rpc â€” same pattern as
@@ -315,7 +313,6 @@ public class PlayerThrowing : NetworkBehaviour
             if (f.HeldByLocal)
             {
                 f.ReleaseAndLaunch(dir * 0.8f + Vector3.up * 0.5f);
-                Debug.Log("[Push] Food knocked out of the victim's hands");
             }
         }
     }
@@ -462,12 +459,10 @@ public class PlayerThrowing : NetworkBehaviour
         var lookupKey = (stealerId, victimId);
         if (_stealLockouts.TryGetValue(lookupKey, out float until) && Time.time < until)
         {
-            Debug.Log($"[Steal] P{stealerId + 1} locked out of stealing back from P{victimId + 1} for another {until - Time.time:F1}s");
             return;
         }
         _stealLockouts[storeKey] = Time.time + stealLockoutSeconds;
 
-        Debug.Log($"[Steal] P{stealerId + 1} stole the food from P{victimId + 1}!");
 
         // INSTANT HANDOFF: claim directly for the stealer. ServerClaim clears
         // the old holder, sets the new one, and transfers food ownership â€” the
@@ -536,7 +531,6 @@ public class PlayerThrowing : NetworkBehaviour
         {
             Vector3 velocity = CurrentThrowVelocity(bonusScale);
 
-            Debug.Log($"[Throw] LMB on P{NetworkManager.Singleton.LocalClientId}: carrying={carrying.name}, charge={charge:F2}, velocity={velocity}");
 
             // NETCODE client-prediction: launch LOCALLY this frame (owner-auth
             // physics = our machine owns the flight). Waiting for the ServerRpc
@@ -618,6 +612,8 @@ public class PlayerThrowing : NetworkBehaviour
         movement.SpeedMultiplier = LocallyHeldFood != null ? holdSprintFactor : 1f;
     }
 }
+
+
 
 
 

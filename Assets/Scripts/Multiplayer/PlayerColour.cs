@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -21,7 +21,7 @@ public class PlayerColour : NetworkBehaviour
     {
         PlayerIndex.OnValueChanged += OnIndexChanged;
 
-        // NETCODE: index may not have synced yet — fall back to a unique colour
+        // NETCODE: index may not have synced yet â€” fall back to a unique colour
         // derived from our ClientId until (or unless) the server assigns one.
         if (PlayerIndex.Value < 0 && IsOwner)
         {
@@ -77,12 +77,11 @@ public class PlayerColour : NetworkBehaviour
 
     private void Apply(int index)
     {
-        Debug.Log($"[PlayerColour] Apply({index}) headRenderer={_headRenderer} matCount={_materials?.Length}");
         if (index < 0 || _materials == null || index >= _materials.Length) return;
         if (_materials[index] == null) return;
 
         // BODY-WIDE RECOLOR: the old single _headRenderer pointed at a hidden
-        // helper sphere (the old LandingMarker material) — the visible rat body
+        // helper sphere (the old LandingMarker material) â€” the visible rat body
         // (PlayerObj) kept the prefab's Blue.mat forever, so every player looked
         // blue no matter what the log said. Now every body renderer gets the
         // colour; FX meshes (glasses plasma, outline shell, debug marker) keep
@@ -96,9 +95,9 @@ public class PlayerColour : NetworkBehaviour
             r.material = mat;
             colored++;
         }
-        Debug.Log($"[PlayerColour] Material set to {mat.name} on {colored} renderer(s)");
     }
 
     // deterministic fallback (unused while the server assigns properly)
     private int FallbackIndexForClient(ulong clientId) => -1;
 }
+

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -49,7 +49,7 @@ public class LobbyUI : MonoBehaviour
         waitedFrames = 0;
 
         // CRITICAL: yield a frame FIRST. On re-activation, this coroutine's
-        // first MoveNext runs before UIDocument.OnEnable rebuilds the tree —
+        // first MoveNext runs before UIDocument.OnEnable rebuilds the tree â€”
         // rootVisualElement still points at the OLD DETACHED tree at that
         // moment (non-null! Bind happily wired handlers onto the dead tree,
         // which is why every "rebind" strategy failed). One frame lets the
@@ -58,7 +58,7 @@ public class LobbyUI : MonoBehaviour
         yield return null;
 
         // Then wait for a FRESH tree that is ATTACHED TO A LIVE PANEL.
-        // A detached/stale root has panel == null — that's the tell.
+        // A detached/stale root has panel == null â€” that's the tell.
         while (doc == null || doc.rootVisualElement == null
                || doc.rootVisualElement.panel == null
                || doc.rootVisualElement.Q<Button>("start-btn") == null)
@@ -68,7 +68,6 @@ public class LobbyUI : MonoBehaviour
             yield return null;
         }
 
-        Debug.Log($"[LobbyUI] Live panel tree ready (waited {waitedFrames} frame(s) after re-activation) — binding", this);
         Bind();
     }
 
@@ -80,7 +79,7 @@ public class LobbyUI : MonoBehaviour
         var root = doc.rootVisualElement;
 
         // DOUBLE-BIND GUARD: only skip if THIS tree is already bound. Track the
-        // bound root itself — a fresh tree (post UIDocument re-enable) always
+        // bound root itself â€” a fresh tree (post UIDocument re-enable) always
         // differs from the cached one, so it rebinds; a duplicate coroutine on
         // the same tree (Start + OnEnable on first load) is skipped.
         if (_boundRoot == root) return;
@@ -95,97 +94,28 @@ public class LobbyUI : MonoBehaviour
         _joinCodeField = root.Q<TextField>("join-code-field");
         _statusLabel = root.Q<Label>("status-label");
 
-        // TEAM UI (optional elements — warn once if missing from the UXML).
+        // TEAM UI (optional elements â€” warn once if missing from the UXML).
         _shuffleBtn = root.Q<Button>("shuffle-btn");
         _switchTeamBtn = root.Q<Button>("switch-team-btn");
         _redTeamLabel = root.Q<Label>("red-team-label");
         _blueTeamLabel = root.Q<Label>("blue-team-label");
         if (_shuffleBtn == null || _switchTeamBtn == null || _redTeamLabel == null || _blueTeamLabel == null)
-            Debug.LogWarning("[LobbyUI] Team UI elements missing from UXML — expected: shuffle-btn, switch-team-btn, red-team-label, blue-team-label. Add them to the lobby UXML for team selection.", this);
+            Debug.LogWarning("[LobbyUI] Team UI elements missing from UXML â€” expected: shuffle-btn, switch-team-btn, red-team-label, blue-team-label. Add them to the lobby UXML for team selection.", this);
 
-        // DEBUG: full pointer lifecycle probes — DOWN/UP/CANCEL/CLICK with the
-        // TARGET and CAPTURE OWNER of each event. A Button fires `clicked` only
-        // if the same element receives DOWN and UP; a stuck pointer capture
-        // (from an element pressed during the match-end transition) routes UP
-        // elsewhere and `clicked` never fires. These logs separate stuck
-        // capture / lost UP / position mismatch / wrong element.
-        var panelForProbe = root.panel;
-        string Cap(int id) => panelForProbe != null
-            ? (panelForProbe.GetCapturingElement(id) is VisualElement ve ? ve.name : (panelForProbe.GetCapturingElement(id) != null ? "non-visual" : "none"))
-            : "no-panel";
-
-        root.RegisterCallback<PointerDownEvent>(e =>
-        {
-            var t = e.target as VisualElement;
-            Debug.Log($"[Probe] DOWN target={(t != null ? t.name : "?")} pos={e.position} capture={Cap(e.pointerId)}", this);
-        }, TrickleDown.TrickleDown);
-
-        root.RegisterCallback<PointerUpEvent>(e =>
-        {
-            var t = e.target as VisualElement;
-            Debug.Log($"[Probe] UP   target={(t != null ? t.name : "?")} pos={e.position} capture={Cap(e.pointerId)}", this);
-        }, TrickleDown.TrickleDown);
-
-        root.RegisterCallback<PointerCancelEvent>(e =>
-            Debug.Log("[Probe] CANCEL", this), TrickleDown.TrickleDown);
-
-        root.RegisterCallback<ClickEvent>(e =>
-        {
-            var t = e.target as VisualElement;
-            Debug.Log($"[Probe] CLICK target={(t != null ? t.name : "?")}", this);
-        }, TrickleDown.TrickleDown);
-
-        // Capture owner snapshot right after show (stuck capture from match end?).
-        if (panelForProbe != null)
-        {
-            var capEl = panelForProbe.GetCapturingElement(UnityEngine.UIElements.PointerId.mousePointerId);
-            var capName = capEl is VisualElement cve ? cve.name : (capEl != null ? "non-visual" : "none");
-            Debug.Log($"[LobbyUI] Mouse capture owner right after show: {capName}", this);
-        }
-
-        // PANEL-LEVEL PROBE: events on the panel's own root (above all docs on
-        // the shared panel). Comparing PANEL vs LOBBY root reception separates:
-        //   PANEL logs + LOBBY silent        → lobby tree detached from panel
-        //   PANEL logs, target NOT a lobby el → something else wins the pick
-        //   both silent                        → panel input routing dead
-        if (panelForProbe != null)
-        {
-            var pvt = panelForProbe.visualTree;
-            pvt.RegisterCallback<PointerDownEvent>(e =>
-            {
-                var t = e.target as VisualElement;
-                Debug.Log($"[Probe] PANEL DOWN target={(t != null ? t.name : "?")} pos={e.position}", this);
-            }, TrickleDown.TrickleDown);
-
-            // HANDLER AUDIT: PanelEventHandler/PanelRaycaster are the hidden
-            // objects connecting this panel to the EventSystem. Zero or
-            // disabled handlers after the cycle = panel-level registration bug.
-            var handlers = FindObjectsByType<UnityEngine.UIElements.PanelEventHandler>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var raycasters = FindObjectsByType<UnityEngine.UIElements.PanelRaycaster>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var hInfo = new System.Text.StringBuilder();
-            foreach (var h in handlers)
-                hInfo.Append($"  [{h.name}] enabled={h.enabled} activeInHierarchy={h.gameObject.activeInHierarchy}\n");
-            foreach (var r in raycasters)
-                hInfo.Append($"  [raycaster {r.name}] enabled={r.enabled} activeInHierarchy={r.gameObject.activeInHierarchy}\n");
-            Debug.Log($"[LobbyUI] Panel input objects: {handlers.Length} handler(s), {raycasters.Length} raycaster(s):\n{hInfo}", this);
-        }
-
-        if (_hostBtn != null) _hostBtn.clicked += () => { Debug.Log("[LobbyUI] HOST clicked"); HostClicked?.Invoke(); };
-        if (_joinBtn != null) _joinBtn.clicked += () => { Debug.Log("[LobbyUI] JOIN clicked"); JoinClicked?.Invoke(); };
-        if (_startBtn != null) _startBtn.clicked += () => { Debug.Log("[LobbyUI] START clicked"); StartClicked?.Invoke(); };
-        if (_leaveBtn != null) _leaveBtn.clicked += () => { Debug.Log("[LobbyUI] LEAVE clicked"); LeaveClicked?.Invoke(); };
-        if (_quitBtn != null) _quitBtn.clicked += () => { Debug.Log("[LobbyUI] QUIT clicked"); QuitClicked?.Invoke(); };
+        if (_hostBtn != null) _hostBtn.clicked += () => HostClicked?.Invoke();
+        if (_joinBtn != null) _joinBtn.clicked += () => { JoinClicked?.Invoke(); };
+        if (_startBtn != null) _startBtn.clicked += () => { StartClicked?.Invoke(); };
+        if (_leaveBtn != null) _leaveBtn.clicked += () => { LeaveClicked?.Invoke(); };
+        if (_quitBtn != null) _quitBtn.clicked += () => { QuitClicked?.Invoke(); };
         if (_copyBtn != null) _copyBtn.clicked += () => GUIUtility.systemCopyBuffer = _currentJoinCode;
 
-        if (_shuffleBtn != null) _shuffleBtn.clicked += () => { Debug.Log("[LobbyUI] SHUFFLE clicked"); ShuffleClicked?.Invoke(); };
-        if (_switchTeamBtn != null) _switchTeamBtn.clicked += () => { Debug.Log("[LobbyUI] SWITCH TEAM clicked"); SwitchTeamClicked?.Invoke(); };
+        if (_shuffleBtn != null) _shuffleBtn.clicked += () => { ShuffleClicked?.Invoke(); };
+        if (_switchTeamBtn != null) _switchTeamBtn.clicked += () => { SwitchTeamClicked?.Invoke(); };
 
         if (_joinCodeField != null)
             _joinCodeField.RegisterValueChangedCallback(e => JoinCode = e.newValue);
 
-        // RE-APPLY the remembered panel state (never blanket SetIdle — a
+        // RE-APPLY the remembered panel state (never blanket SetIdle â€” a
         // SetHosting/SetClient that arrived while hidden would be overridden).
         switch (_panelState)
         {
@@ -197,60 +127,31 @@ public class LobbyUI : MonoBehaviour
         // SUSPECT A FIX (input layer): if the UI input module's actions were
         // disabled/unassigned during the match (player spawn/despawn cycles
         // touching a shared actions asset), pointer events never reach ANY UI
-        // — buttons render, clicks do nothing. Re-enable the UI action map.
+        // â€” buttons render, clicks do nothing. Re-enable the UI action map.
         var module = FindFirstObjectByType<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         if (module != null)
         {
             if (module.actionsAsset == null)
             {
                 module.AssignDefaultActions();
-                Debug.LogWarning("[LobbyUI] Input module had NO actions asset — assigned defaults. If this fires repeatedly, set the Actions Asset explicitly in the Inspector.", this);
+                Debug.LogWarning("[LobbyUI] Input module had NO actions asset â€” assigned defaults. If this fires repeatedly, set the Actions Asset explicitly in the Inspector.", this);
             }
             var uiMap = module.actionsAsset != null ? module.actionsAsset.FindActionMap("UI") : null;
             if (uiMap != null && !uiMap.enabled)
             {
                 uiMap.Enable();
-                Debug.Log("[LobbyUI] UI action map was DISABLED — re-enabled. (This was the dead-buttons cause.)", this);
             }
-            // DIAGNOSTIC: state of the input chain after every bind.
-            Debug.Log($"[LobbyUI] Input chain: module.enabled={module.enabled}, actionsAsset={(module.actionsAsset != null ? "assigned" : "NULL")}, uiMap.enabled={(uiMap != null ? uiMap.enabled.ToString() : "no map")}, EventSystem.current={(UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.name : "NONE")}", this);
         }
         else
         {
-            Debug.LogError("[LobbyUI] NO InputSystemUIInputModule found in scene — pointer input cannot work at all!", this);
-        }
-
-        // SUSPECT B DIAGNOSTIC: F1 picks what the panel thinks is under the
-        // mouse. If it logs the pause root / "nothing" instead of a lobby
-        // button, an invisible element is on top (pickingMode problem).
-        StartCoroutine(PickerDiagnostic());
-    }
-
-    private System.Collections.IEnumerator PickerDiagnostic()
-    {
-        // wait a few frames so the tree settles, then arm F1 for 10 seconds
-        yield return new WaitForSeconds(1f);
-        float until = Time.time + 10f;
-        while (Time.time < until)
-        {
-            if (UnityEngine.InputSystem.Keyboard.current != null &&
-                UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame)
-            {
-                var panel = GetComponent<UIDocument>().rootVisualElement.panel;
-                var mouse = UnityEngine.InputSystem.Mouse.current.position.ReadValue();
-                var panelPos = UnityEngine.UIElements.RuntimePanelUtils.ScreenToPanel(
-                    panel, new Vector2(mouse.x, Screen.height - mouse.y));
-                var hit = panel.Pick(panelPos);
-                Debug.Log($"[LobbyUI] F1 pick under mouse: {(hit != null ? $"{hit.name} ({hit.GetType().Name})" : "NOTHING — no element there")}", this);
-            }
-            yield return null;
+            Debug.LogError("[LobbyUI] NO InputSystemUIInputModule found in scene â€” pointer input cannot work at all!", this);
         }
     }
 
     /// <summary>Hides the VISUALS of the given UITK buttons while keeping
     /// them fully clickable. The uGUI card layer sits on top with
     /// raycastTarget=false and passes clicks through; the button still needs
-    /// to exist as a hit target — so we use opacity 0, NOT display:none
+    /// to exist as a hit target â€” so we use opacity 0, NOT display:none
     /// (display:none removes the element and its hit box entirely).
     /// Called by LobbyCardButtons when cards cover the buttons.</summary>
     public void HideButtonVisuals(List<string> buttonNames, bool hide)
@@ -266,13 +167,13 @@ public class LobbyUI : MonoBehaviour
 
     /// <summary>Show/hide the lobby by toggling the WHOLE GameObject. This is
     /// the most complete reset possible short of a scene reload: the UIDocument,
-    /// its panel input registration (PanelEventHandler/PanelRaycaster — the
+    /// its panel input registration (PanelEventHandler/PanelRaycaster â€” the
     /// components that connect UITK input to the EventSystem), and the visual
     /// tree all re-initialize from zero. Disabling only the UIDocument component
     /// proved insufficient (panel input registration survives broken).
     ///
     /// The desired panel state (Idle/Hosting/Client) is remembered and re-applied
-    /// by Bind when the fresh tree comes up — SetIdle-in-Bind would otherwise
+    /// by Bind when the fresh tree comes up â€” SetIdle-in-Bind would otherwise
     /// override a SetHosting/SetClient that arrived while hidden.</summary>
     public void SetVisible(bool visible)
     {
@@ -312,7 +213,7 @@ public class LobbyUI : MonoBehaviour
     public void UpdateTeamRosters(string redNames, string blueNames, string yourName)
     {
         // PLAYER NAMES ONLY: the labels show just the member names (e.g.
-        // "P1"), no "RED TEAM"/"BLUE TEAM" heading baked into the text —
+        // "P1"), no "RED TEAM"/"BLUE TEAM" heading baked into the text â€”
         // the label's position/design already communicates the team. Text
         // is white for both teams per the UI design.
         if (_redTeamLabel != null)
@@ -347,3 +248,5 @@ public class LobbyUI : MonoBehaviour
     private void Show(VisualElement el) { if (el != null) el.style.display = DisplayStyle.Flex; }
     private void Hide(VisualElement el) { if (el != null) el.style.display = DisplayStyle.None; }
 }
+
+

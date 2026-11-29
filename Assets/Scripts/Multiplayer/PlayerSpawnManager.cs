@@ -185,7 +185,6 @@ public class PlayerSpawnManager : MonoBehaviour
         // assigns if the player has no team yet (e.g. brand-new join) â€” never
         // overrides a lobby shuffle/switch.
         if (teams != null) teams.ServerAssignDefaultTeam(clientId, spawnIndex);
-        Debug.Log($"[SpawnManager] Spawned player for client {clientId} (team {team}) at {spawn.name}");
 
         // FALL-THROUGH SAFETY NET: watch the fresh spawn for a few seconds â€”
         // if they sink well below the spawn point (embedded/tunneled/committed
@@ -251,4 +250,5 @@ public class PlayerSpawnManager : MonoBehaviour
     /// teleport). Transforms only â€” no mutation of spawn bookkeeping.</summary>
     public Transform[] GetSpawnPoints() => _spawnPoints;
 }
+
 

@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Vivox;
@@ -18,7 +18,7 @@ public class LobbyController : MonoBehaviour
         _ui = FindFirstObjectByType<LobbyUI>();
         _relay = FindFirstObjectByType<RelayManager>();
 
-        // Wire UI and NGO events immediately — Quit works from frame 1.
+        // Wire UI and NGO events immediately â€” Quit works from frame 1.
         _ui.HostClicked += OnHost;
         _ui.JoinClicked += OnJoin;
         _ui.LeaveClicked += OnLeave;
@@ -32,14 +32,13 @@ public class LobbyController : MonoBehaviour
         NetworkManager.Singleton.OnTransportFailure += OnTransportFailure;
 
         // SCENE-RELOAD SAFE: after a match's return-to-lobby reload, the
-        // NetworkManager is ALREADY listening (host session survives) — skip
+        // NetworkManager is ALREADY listening (host session survives) â€” skip
         // the local-host start entirely and just show the hosting state.
         if (NetworkManager.Singleton.IsListening)
         {
-            Debug.Log("[Lobby] Scene reloaded mid-session — keeping the live host session.");
 
             // CURSOR UNLOCK: at the horn the cursor was still locked from
-            // gameplay — the reload path has no OnGameReturned to free it, so
+            // gameplay â€” the reload path has no OnGameReturned to free it, so
             // the lobby appeared with an invisible, screen-center-locked
             // cursor and clicking was impossible. Free it here, in the only
             // code that runs on the reloaded lobby.
@@ -53,7 +52,7 @@ public class LobbyController : MonoBehaviour
             return;
         }
 
-        // Start local host first — P1 spawns instantly without waiting for Unity Services.
+        // Start local host first â€” P1 spawns instantly without waiting for Unity Services.
         StartLocalHost();
 
         // Init Unity Services (auth + Vivox) in the background.
@@ -71,9 +70,9 @@ public class LobbyController : MonoBehaviour
     private void Update()
     {
         // KEYBOARD LOBBY FALLBACK: UITK buttons proved unreliable across
-        // lobby re-shows (input routing breaks after the match→lobby cycle
+        // lobby re-shows (input routing breaks after the matchâ†’lobby cycle
         // regardless of tree rebuild/rebind strategies). The critical action
-        // — starting the match — gets a UI-independent path: the HOST presses
+        // â€” starting the match â€” gets a UI-independent path: the HOST presses
         // ENTER while in the lobby. Input.GetKey is untouched by panels,
         // raycasts, overlays, and event-system state.
         var gm = GameManager.Instance;
@@ -82,7 +81,6 @@ public class LobbyController : MonoBehaviour
         if (gm.CurrentState.Value != GameState.Lobby) return;
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
-            Debug.Log("[Lobby] ENTER pressed — starting match (keyboard fallback).");
             OnStart();
         }
     }
@@ -110,7 +108,7 @@ public class LobbyController : MonoBehaviour
     {
         if (_relay.IsHosting)
         {
-            // Already on Relay — leave it and drop back to local solo host.
+            // Already on Relay â€” leave it and drop back to local solo host.
             await _relay.LeaveAsync();
             await WaitForShutdown();
             StartLocalHost();
@@ -165,7 +163,7 @@ public class LobbyController : MonoBehaviour
     // If the relay transport dies (e.g. network drop), recover gracefully.
     private async void OnTransportFailure()
     {
-        Debug.LogWarning("[LobbyController] Transport failure — returning to local host.");
+        Debug.LogWarning("[LobbyController] Transport failure â€” returning to local host.");
 
         // Clean up voice before the network session fully collapses.
         try { await VivoxService.Instance.LeaveAllChannelsAsync(); }
@@ -191,7 +189,7 @@ public class LobbyController : MonoBehaviour
 
     private void OnStart()
     {
-        // NetworkManager is always running (local or Relay) — just start the game.
+        // NetworkManager is always running (local or Relay) â€” just start the game.
         GameManager.Instance.StartGameRpc();
     }
 
@@ -202,7 +200,7 @@ public class LobbyController : MonoBehaviour
         var teams = GetUsableTeamManager();
         if (teams == null) return;
         teams.ServerShuffleTeams();
-        // ServerShuffleTeams no-ops on clients — clients' Shuffle button is
+        // ServerShuffleTeams no-ops on clients â€” clients' Shuffle button is
         // hidden (host-only) via SetHosting/SetClient panel states.
     }
 
@@ -240,7 +238,7 @@ public class LobbyController : MonoBehaviour
 
     private void OnGameStarted()
     {
-        // Hide the lobby WITHOUT disabling the GameObject — disabling tears
+        // Hide the lobby WITHOUT disabling the GameObject â€” disabling tears
         // down the UIDocument tree and orphans the button bindings (the
         // dead-buttons-after-match bug). SetVisible toggles display style.
         _ui.SetVisible(false);
@@ -248,7 +246,7 @@ public class LobbyController : MonoBehaviour
         // Hide team selection UI during the match (locked once game starts).
         _ui.SetTeamUIVisible(false);
 
-        // SHOW the match HUD document(s) — their full-screen root ("hud-root")
+        // SHOW the match HUD document(s) â€” their full-screen root ("hud-root")
         // sits on top of the panel; it must be active only during play.
         SetHudDocuments(true);
     }
@@ -271,7 +269,7 @@ public class LobbyController : MonoBehaviour
         UnityEngine.Cursor.lockState = CursorLockMode.None;
         UnityEngine.Cursor.visible = true;
 
-        // HIDE the match HUD document(s) — CRITICAL: their full-screen root
+        // HIDE the match HUD document(s) â€” CRITICAL: their full-screen root
         // ("hud-root") sits ON TOP of the lobby panel after the match and eats
         // every click (probe: PANEL DOWN target=hud-root, lobby silent). The
         // HUD is enabled at match start and must be disabled at match end.
@@ -280,7 +278,7 @@ public class LobbyController : MonoBehaviour
 
     /// <summary>Enables/disables every UIDocument that CONTAINS an element
     /// named "hud-root" (the match HUD overlay). Note: hud-root is a CHILD
-    /// inside the UXML tree — the UIDocument's auto-generated rootVisualElement
+    /// inside the UXML tree â€” the UIDocument's auto-generated rootVisualElement
     /// has no name, so we must query descendants with Q(), not compare the
     /// root's name (that was why the first version of this fix never matched).
     /// Full-screen overlays left active after the match bury the lobby and
@@ -303,7 +301,6 @@ public class LobbyController : MonoBehaviour
             if (doc.enabled != show)
             {
                 doc.enabled = show;
-                Debug.Log($"[Lobby] HUD document '{doc.name}' {(show ? "shown" : "hidden")} (match phase).", doc);
             }
 
             // Belt-and-braces: also make the overlay inert while hidden.
@@ -329,3 +326,4 @@ public class LobbyController : MonoBehaviour
         NetworkManager.Singleton.StartHost();
     }
 }
+

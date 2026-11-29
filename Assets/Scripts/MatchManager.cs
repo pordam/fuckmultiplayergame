@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,10 +8,10 @@ public enum MatchPhase { Waiting, Playing, Ended }
 /// SERVER-authoritative match clock + team scores, synced to all clients.
 ///
 /// TEAMS (q3a): even spawn/player slots = Team A, odd = Team B.
-/// Derived from the spawn index PlayerColour already stores — no new UI.
+/// Derived from the spawn index PlayerColour already stores â€” no new UI.
 ///
 /// WIN (q4): most food in goals at the end of the 3-minute round wins.
-/// Scores reset at round start. The host presses Start (existing flow) —
+/// Scores reset at round start. The host presses Start (existing flow) â€”
 /// the round begins then, ends 3 minutes later, then scores reset and the
 /// next host-Start begins a fresh round.
 /// </summary>
@@ -46,7 +46,7 @@ public class MatchManager : NetworkBehaviour
     {
         // DUPLICATE DETECTIVE: two MatchManagers in the scene = the server's
         // Update resets one, the HUD reads the other (Instance = last Awake
-        // wins) — scores/timer appear to "never reset". Expose it instantly.
+        // wins) â€” scores/timer appear to "never reset". Expose it instantly.
         if (Instance != null && Instance != this)
             Debug.LogError($"[Match] DUPLICATE MatchManager detected! Old={Instance.GetInstanceID()} New={GetInstanceID()} on '{name}'. DELETE one from the scene!", this);
         Instance = this;
@@ -64,7 +64,7 @@ public class MatchManager : NetworkBehaviour
         }
 
         // RETURN-TO-LOBBY RESET: after the winner banner, GameManager flips back
-        // to Lobby — MatchManager must return to Waiting too, or Phase stays
+        // to Lobby â€” MatchManager must return to Waiting too, or Phase stays
         // Ended forever and the next Start never mirrors a new round (the
         // "doesn't return to the lobby" bug).
         GameManager.OnGameReturned += OnGameReturnedReset;
@@ -73,7 +73,7 @@ public class MatchManager : NetworkBehaviour
     private void OnGameReturnedReset()
     {
         // IDEMPOTENCE GUARD: the flip can be observed multiple times (network
-        // variable callbacks on both machines + stray clicks) — each extra pass
+        // variable callbacks on both machines + stray clicks) â€” each extra pass
         // re-teleported everyone. Only the server's FIRST pass does the reset.
         if (!IsServer || Phase.Value == MatchPhase.Waiting) return;
         Phase.Value = MatchPhase.Waiting;
@@ -82,13 +82,13 @@ public class MatchManager : NetworkBehaviour
         WinnerTeam.Value = -1;
         TimeLeft.Value = roundSeconds;
 
-        // Reset every food item's stamp — a new round starts unclaimed.
+        // Reset every food item's stamp â€” a new round starts unclaimed.
         foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
             f.StoredByTeam.Value = -1;
 
         // WORLD RESET: despawn dynamically-spawned food (FoodSpawner products)
         // so the spawners rebuild fresh stock. Scene-placed food items stay
-        // (they're scene NetworkObjects — they just get their stamps cleared).
+        // (they're scene NetworkObjects â€” they just get their stamps cleared).
         foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
         {
             var no = f.GetComponent<NetworkObject>();
@@ -104,14 +104,13 @@ public class MatchManager : NetworkBehaviour
         // WORLD RESET: teleport all players back to their spawn points. The
         // teleport MUST run on each OWNING machine (targeted ClientRpc): player
         // transforms are client-authoritative, so a server-side write on a
-        // puppet is overwritten by the owner's next broadcast — a position
+        // puppet is overwritten by the owner's next broadcast â€” a position
         // tug-of-war that desyncs and freezes the owning client.
         var spawnManager = FindFirstObjectByType<PlayerSpawnManager>();
         var spawnPoints = spawnManager != null ? spawnManager.GetSpawnPoints() : null;
         if (spawnPoints == null || spawnPoints.Length == 0)
         {
-            Debug.LogWarning("[Match] No spawn points found — skipping player teleport.");
-            Debug.Log("[Match] Back in lobby — state reset, waiting for Start.");
+            Debug.LogWarning("[Match] No spawn points found â€” skipping player teleport.");
             return;
         }
 
@@ -135,7 +134,6 @@ public class MatchManager : NetworkBehaviour
             index++;
         }
 
-        Debug.Log("[Match] Back in lobby — state reset, players returned to spawns, waiting for Start.");
     }
 
     /// <summary>Runs ON THE TELEPORTED PLAYER'S MACHINE (owner-auth transforms):
@@ -156,7 +154,6 @@ public class MatchManager : NetworkBehaviour
             rb.linearVelocity = Vector3.zero;
         }
         player.transform.position = pos;
-        Debug.Log($"[Match] {player.name} teleported to lobby spawn.");
     }
 
     private void OnDestroy()
@@ -171,7 +168,7 @@ public class MatchManager : NetworkBehaviour
         if (Phase.Value == MatchPhase.Waiting)
         {
             // The existing Start button (GameManager.StartGameRpc) still drives
-            // the match start — mirror its state here.
+            // the match start â€” mirror its state here.
             if (GameManager.Instance != null && GameManager.Instance.CurrentState.Value == GameState.Playing)
             {
                 Phase.Value = MatchPhase.Playing;
@@ -181,12 +178,11 @@ public class MatchManager : NetworkBehaviour
                 TimeLeft.Value = roundSeconds;
                 _nextTick = Time.time + 1f;
 
-                // Reset every food item's owner stamp — a new round starts with
+                // Reset every food item's owner stamp â€” a new round starts with
                 // no team owning anything (stamps re-earn by storing in goals).
                 foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
                     f.StoredByTeam.Value = -1;
 
-                Debug.Log("[Match] Round started — 3:00");
             }
             return;
         }
@@ -195,9 +191,9 @@ public class MatchManager : NetworkBehaviour
 
         if (Time.time >= _nextTick)
         {
-            _nextTick = Time.time + 0.5f; // half-second cadence — tally latency matters for game feel
+            _nextTick = Time.time + 0.5f; // half-second cadence â€” tally latency matters for game feel
 
-            // Clock decrements on EVERY OTHER tick (0.5s cadence × 2 = 1s real
+            // Clock decrements on EVERY OTHER tick (0.5s cadence Ã— 2 = 1s real
             // time); the stamp tally runs on every tick for low HUD latency.
             _tickParity = !_tickParity;
             if (_tickParity)
@@ -205,7 +201,7 @@ public class MatchManager : NetworkBehaviour
 
             // TALLY (q1b/q3a): count owner stamps, not live zone contents. Each
             // food item's StoredByTeam stamp moves when it's re-stored in the
-            // other goal — the HUD reflects possession live, the horn freezes it.
+            // other goal â€” the HUD reflects possession live, the horn freezes it.
             int a = 0, b = 0;
             foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
             {
@@ -218,7 +214,6 @@ public class MatchManager : NetworkBehaviour
 #if UNITY_EDITOR
         // RESET-TRACE: proves which instance is ticking and what values it holds.
         if (Time.frameCount % 120 == 0)
-            Debug.Log($"[Match] tick: {name} id={GetInstanceID()} A={ScoreA.Value} B={ScoreB.Value} T={TimeLeft.Value} phase={Phase.Value}", this);
 #endif
 
             if (TimeLeft.Value <= 0)
@@ -246,7 +241,6 @@ public class MatchManager : NetworkBehaviour
         WinnerTeam.Value = a > b ? 0
                          : b > a ? 1
                          : -1; // draw
-        Debug.Log($"[Match] Round ended — Red {a} : Blue {b} — winner: {(WinnerTeam.Value < 0 ? "draw" : (WinnerTeam.Value == 0 ? "RED" : "BLUE"))}");
 
         // RETURN TO LOBBY: hold the winner banner for a few seconds, then flip
         // GameManager back to Lobby (re-shows the lobby UI, unlocks cursor,
@@ -267,16 +261,15 @@ public class MatchManager : NetworkBehaviour
         // SOFT RESET (final architecture): a networked scene reload worked
         // solo but froze with >1 client (NGO scene-sync handshake + despawn/
         // respawn races + Vivox re-join conflicts). The soft flip failed
-        // originally only because of four separate bugs — dead buttons
+        // originally only because of four separate bugs â€” dead buttons
         // (LobbyUI.SetVisible fixes), HUD raycast swallowing clicks (defused),
         // locked cursor (OnGameReturned unlocks), players moving in lobby
-        // (phase gate) — all fixed since. So: flip GameManager back to Lobby;
+        // (phase gate) â€” all fixed since. So: flip GameManager back to Lobby;
         // every machine reacts via OnGameReturned.
-        Debug.Log("[Match] Returning to lobby (soft reset).");
         if (GameManager.Instance != null)
             GameManager.Instance.ServerReturnToLobby();
         else
-            Debug.LogWarning("[Match] No GameManager — cannot return to lobby.");
+            Debug.LogWarning("[Match] No GameManager â€” cannot return to lobby.");
     }
 
     /// <summary>TEAM DERIVATION: even player slots = RED team (0), odd slots =
@@ -295,3 +288,4 @@ public class MatchManager : NetworkBehaviour
         }
     }
 }
+

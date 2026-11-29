@@ -215,7 +215,6 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 			}
 			if ((Object)(object)modelTransform != (Object)null)
 			{
-				Debug.Log((object)("[PlayerMovement] Model facing drives '" + ((Object)modelTransform).name + "'."), (Object)(object)this);
 			}
 		}
 		if ((Object)(object)climbingScript == (Object)null)
@@ -824,6 +823,7 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 
 
 }
+
 
 
 

@@ -1,18 +1,18 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// GOAL ZONE — a team's storage volume (the goal the user decorates). Food
+/// GOAL ZONE â€” a team's storage volume (the goal the user decorates). Food
 /// that comes to REST inside the zone gets stamped with this zone's team
-/// (StoredByTeam on the FoodItem) — that stamp is what end-of-round scoring
+/// (StoredByTeam on the FoodItem) â€” that stamp is what end-of-round scoring
 /// counts (q1b: ownership model, not live containment).
 ///
 /// Rest detection: food must be inside AND slow for two consecutive scans
-/// (0.5s apart) — flying-through balls don't score, landed balls do.
+/// (0.5s apart) â€” flying-through balls don't score, landed balls do.
 ///
 /// STEALING STORED FOOD (q2): the enemy can walk in and grab food right out
-/// of the goal (normal E pickup — it's loose food). The stamp is overwritten
-/// only when the food is RE-STORED in the other goal — possession follows
+/// of the goal (normal E pickup â€” it's loose food). The stamp is overwritten
+/// only when the food is RE-STORED in the other goal â€” possession follows
 /// the stamp, and the tally at 0:00 reflects where every item ended up.
 ///
 /// SETUP: GoalZone + NetworkObject + a supported trigger collider (Box/
@@ -24,13 +24,13 @@ public class GoalZone : NetworkBehaviour
     [Tooltip("Which team's stamp this zone applies (0 = RED/even, 1 = BLUE/odd).")]
     public int teamThatScoresHere;
 
-    private Collider _col;              // scoring volume (trigger) — the wide fallback
-    private Collider _hullCol;          // the goal mesh's convex hull — exact shape
+    private Collider _col;              // scoring volume (trigger) â€” the wide fallback
+    private Collider _hullCol;          // the goal mesh's convex hull â€” exact shape
     private float _nextScan;
     private bool _exactInsideTest;
     private bool _auditPending;
 
-    /// <summary>Items seen inside-and-slow last scan — rest requires two
+    /// <summary>Items seen inside-and-slow last scan â€” rest requires two
     /// consecutive slow scans (0.5s apart) before the stamp lands.</summary>
 
     private void Start()
@@ -71,7 +71,6 @@ public class GoalZone : NetworkBehaviour
             if (_col != null)
             {
                 var b = _col.bounds;
-                Debug.Log($"[GoalZone] '{name}' team={teamThatScoresHere} worldBounds min={b.min} max={b.max} (size {b.size})", this);
             }
         }
 
@@ -94,9 +93,9 @@ public class GoalZone : NetworkBehaviour
 
             var p = f.transform.position;
 
-            // Inside-test — when a convex hull exists, require BOTH shapes:
-            //   • hull = the can's outer shell (excludes air far around it)
-            //   • box  = user-sized to the INTERIOR — rejects the flared foot,
+            // Inside-test â€” when a convex hull exists, require BOTH shapes:
+            //   â€¢ hull = the can's outer shell (excludes air far around it)
+            //   â€¢ box  = user-sized to the INTERIOR â€” rejects the flared foot,
             //     which a convex hull always contains (food resting on the foot
             //     is inside the hull no matter how the hull is computed)
             // The AND is what rejects food leaning on the outside of the can.
@@ -120,8 +119,8 @@ public class GoalZone : NetworkBehaviour
                 continue;
             }
 
-            // Inside — INSTANT STAMP: first scan where inside AND below the
-            // fly-through speed. The two-scan rest confirmation was dropped —
+            // Inside â€” INSTANT STAMP: first scan where inside AND below the
+            // fly-through speed. The two-scan rest confirmation was dropped â€”
             // it only added latency, and the stamp design makes early
             // stamping harmless: possession persists until re-stored, so a
             // ball that bounces back out is just "stolen, not re-stored."
@@ -132,8 +131,8 @@ public class GoalZone : NetworkBehaviour
             if (f.StoredByTeam.Value != teamThatScoresHere)
             {
                 f.StoredByTeam.Value = teamThatScoresHere;
-                Debug.Log($"[Goal] Food stored by team {teamThatScoresHere} (item '{f.name}')");
             }
         }
     }
 }
+

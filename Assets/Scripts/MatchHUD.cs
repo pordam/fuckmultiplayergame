@@ -1,11 +1,11 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
 /// Minimal match HUD: countdown clock + team scores + winner banner.
-/// Reads MatchManager's synced NetworkVariables — works on every machine.
+/// Reads MatchManager's synced NetworkVariables â€” works on every machine.
 /// SETUP: put on any scene object, assign the four TMP labels (create with
 /// GameObject > UI > Text - TextMeshPro if you don't have them yet).
 /// </summary>
@@ -31,7 +31,7 @@ public class MatchHUD : MonoBehaviour
 
     private void Start()
     {
-        // RAYCAST DEFUSE: TMP/uGUI texts have raycastTarget=true by default —
+        // RAYCAST DEFUSE: TMP/uGUI texts have raycastTarget=true by default â€”
         // a full-screen HUD label over the lobby buttons swallows their clicks
         // through the shared EventSystem (the "buttons dead after match" bug).
         foreach (var g in GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
@@ -42,13 +42,13 @@ public class MatchHUD : MonoBehaviour
         // Say it loudly, once, with the exact fix. winnerText is OPTIONAL now
         // (the HUD no longer shows a winner banner).
         if (clockText == null || scoreAText == null || scoreBText == null)
-            Debug.LogError($"[MatchHUD] Unassigned labels! clock={clockText != null} scoreA={scoreAText != null} scoreB={scoreBText != null} (winner banner removed — winnerText optional). " +
-                           "Assign three TextMeshPro labels (GameObject > UI > Text - TextMeshPro) under a Canvas to the MatchHUD component — the HUD can only drive TMP texts, not UI Toolkit labels.", this);
+            Debug.LogError($"[MatchHUD] Unassigned labels! clock={clockText != null} scoreA={scoreAText != null} scoreB={scoreBText != null} (winner banner removed â€” winnerText optional). " +
+                           "Assign three TextMeshPro labels (GameObject > UI > Text - TextMeshPro) under a Canvas to the MatchHUD component â€” the HUD can only drive TMP texts, not UI Toolkit labels.", this);
 
         // GAME-PHASE VISIBILITY: scoreboard hidden in the lobby, shown during
         // a match. Driven by the same signals as the cat/spawner/lobby gates.
         // uGUI Note: toggle the Canvas COMPONENT (enabled), not the GameObject
-        // — disabling the GameObject would stop this script's Update, which is
+        // â€” disabling the GameObject would stop this script's Update, which is
         // what re-shows it when the next match starts.
         if (GameManager.Instance != null)
         {
@@ -73,7 +73,6 @@ public class MatchHUD : MonoBehaviour
         if (scoreboardCanvas.enabled != playing)
         {
             scoreboardCanvas.enabled = playing;
-            Debug.Log($"[MatchHUD] Scoreboard {(playing ? "shown" : "hidden")} (match phase).", this);
         }
     }
 
@@ -88,7 +87,7 @@ public class MatchHUD : MonoBehaviour
 
 #if UNITY_EDITOR
         // RESET-TRACE: which instance does the HUD read, and what does it see?
-        if (Time.frameCount % 600 == 10) // every ~10s — reset-trace (was too spammy)
+        if (Time.frameCount % 600 == 10) // every ~10s â€” reset-trace (was too spammy)
             Debug.Log($"[MatchHUD] reads id={m.GetInstanceID()} '{m.name}' A={m.ScoreA.Value} B={m.ScoreB.Value} T={m.TimeLeft.Value} phase={m.Phase.Value}", this);
 #endif
 
@@ -96,13 +95,13 @@ public class MatchHUD : MonoBehaviour
         if (clockText != null && t != _lastClock)
         {
             _lastClock = t;
-            clockText.text = $"{t / 60}:{t % 60:00}"; // write only on change — per-frame TMP writes leak font-atlas memory
+            clockText.text = $"{t / 60}:{t % 60:00}"; // write only on change â€” per-frame TMP writes leak font-atlas memory
         }
 
         if (scoreAText != null && m.ScoreA.Value != _lastA)
         {
             _lastA = m.ScoreA.Value;
-            scoreAText.text = $"{m.ScoreA.Value}"; // score only — the label's colour/position says which team
+            scoreAText.text = $"{m.ScoreA.Value}"; // score only â€” the label's colour/position says which team
         }
 
         if (scoreBText != null && m.ScoreB.Value != _lastB)
@@ -113,8 +112,9 @@ public class MatchHUD : MonoBehaviour
 
         // WINNER BANNER REMOVED: you have a separate plan for the end-of-match
         // reveal, so the HUD no longer drives a winnerText. The field is kept
-        // (harmless) so existing scene references don't break — it is simply
+        // (harmless) so existing scene references don't break â€” it is simply
         // never touched. If you want it fully gone later, delete the field and
         // unassign the label in the scene.
     }
 }
+

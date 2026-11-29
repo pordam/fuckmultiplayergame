@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 // Builds the Crumb Rumble title screen: a Screen Space Overlay canvas with
 // the logo image + TitleTiltDriver. Create it via the editor menu
 // (Tools > Crumb Rumble > Create Title Screen), which also assigns the logo.
 //
-// FLOW: title (logo + "click to start") → lobby. Any click or keypress
+// FLOW: title (logo + "click to start") â†’ lobby. Any click or keypress
 // dismisses the title. The lobby UI GameObject and the scoreboard canvas are
 // hidden while the title is up (found by type at runtime, no scene wiring
 // needed) and re-enabled on dismissal.
@@ -94,7 +94,7 @@ public class TitleScreen : MonoBehaviour
             ? existingPrompt.GetComponent<TMPro.TMP_Text>()
             : CreateClickToStart();
 
-        // HIDE the lobby while the title is up. Found by type — no scene wiring.
+        // HIDE the lobby while the title is up. Found by type â€” no scene wiring.
         SetLobbyVisible(false);
     }
 
@@ -129,7 +129,7 @@ public class TitleScreen : MonoBehaviour
         }
 
         // Any click or key dismisses. (GetMouseButton/KeyDown = engine layer,
-        // immune to UI overlay routing — the lesson from the lobby buttons.)
+        // immune to UI overlay routing â€” the lesson from the lobby buttons.)
         if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.anyKeyDown)
             Dismiss();
     }
@@ -137,15 +137,14 @@ public class TitleScreen : MonoBehaviour
     void Dismiss()
     {
         _dismissed = true;
-        _canvas.enabled = false; // title off (component toggle — GameObject keeps running, harmless)
+        _canvas.enabled = false; // title off (component toggle â€” GameObject keeps running, harmless)
         SetLobbyVisible(true);
         StartCoroutine(CatPanSequence());
-        Debug.Log("[Title] Dismissed — panning lobby camera to the cat.");
     }
 
     /// <summary>Pan sequence on dismiss: lobby camera eases to the target (a
     /// dedicated "CameraTarget" GameObject, or the cat if none is assigned) and
-    /// STAYS there — no return pan. The lobby camera remains on the target view
+    /// STAYS there â€” no return pan. The lobby camera remains on the target view
     /// until the match starts (gameplay rig takes over at that point anyway).
     /// The lobby UI is up and clickable during the whole sequence.</summary>
     System.Collections.IEnumerator CatPanSequence()
@@ -185,7 +184,7 @@ public class TitleScreen : MonoBehaviour
             camGoal = lookAt + new Vector3(0.6f, 0.7f, -1.2f);
         }
 
-        // Ease out — fast start, gentle arrival.
+        // Ease out â€” fast start, gentle arrival.
         float t = 0f;
         while (t < 1f)
         {
@@ -201,18 +200,17 @@ public class TitleScreen : MonoBehaviour
             yield return new WaitForSecondsRealtime(catHoldDuration);
 
         _panning = false;
-        Debug.Log("[Title] Pan complete — lobby camera holding on target until match start.");
     }
 
     /// <summary>Show/hide the lobby UI GameObject while the title is up.
-    /// Found by type at runtime — survives scene edits without wiring.</summary>
+    /// Found by type at runtime â€” survives scene edits without wiring.</summary>
     void SetLobbyVisible(bool visible)
     {
         var lobby = FindFirstObjectByType<LobbyUI>(FindObjectsInactive.Include);
         if (lobby != null) lobby.gameObject.SetActive(visible);
 
         // Scoreboard canvas too (it's shown/hidden by match phase, but the
-        // title comes before any phase decision — force it off under the title).
+        // title comes before any phase decision â€” force it off under the title).
         var hud = FindFirstObjectByType<MatchHUD>(FindObjectsInactive.Include);
         if (hud != null)
         {
@@ -222,4 +220,5 @@ public class TitleScreen : MonoBehaviour
         }
     }
 }
+
 

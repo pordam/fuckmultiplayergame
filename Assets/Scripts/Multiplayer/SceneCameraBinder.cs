@@ -1,20 +1,20 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
 
 /// <summary>
-/// NETCODE glue (additive — touches no tutorial objects offline).
+/// NETCODE glue (additive â€” touches no tutorial objects offline).
 ///
-/// The tutorial camera rig is scene-side (CameraHolder → PlayerCam/MoveCamera →
+/// The tutorial camera rig is scene-side (CameraHolder â†’ PlayerCam/MoveCamera â†’
 /// CameraPos, where CameraPos is a child of PlayerObj). Online, players spawn as
 /// prefab clones, so on the LOCAL player's spawn this binder re-points the scene
-/// rig at the clone's CameraPos/Orientation — the follow mechanic is then 100%
+/// rig at the clone's CameraPos/Orientation â€” the follow mechanic is then 100%
 /// the tutorial's own scripts (PlayerCam mouse-look + MoveCamera position copy).
 ///
 /// Also idles the spawned player's movement scripts until the match starts
 /// (lobby = menu visible, cursor free), and hides the offline scene Player rig
 /// once the match starts so it doesn't sit at spawn as a mannequin.
-/// Offline (never hosting): nothing happens — tutorial untouched.
+/// Offline (never hosting): nothing happens â€” tutorial untouched.
 /// </summary>
 public class SceneCameraBinder : MonoBehaviour
 {
@@ -29,7 +29,7 @@ public class SceneCameraBinder : MonoBehaviour
         var player = nm.LocalClient != null ? nm.LocalClient.PlayerObject : null;
 
         // Re-bind only when the local player OBJECT actually changes (type-matched
-        // comparison — the old Transform-vs-NetworkObject compare was always
+        // comparison â€” the old Transform-vs-NetworkObject compare was always
         // unequal, causing a rebind/idle storm every frame).
         if (_bound && player != _boundPlayer)
             _bound = false;
@@ -53,7 +53,7 @@ public class SceneCameraBinder : MonoBehaviour
     private void HealOwnership(NetworkObject player)
     {
         var no = player;
-        if (no == null || !no.IsOwner) return; // genuinely not ours — leave puppets alone
+        if (no == null || !no.IsOwner) return; // genuinely not ours â€” leave puppets alone
 
         var pm = player.GetComponent<PlayerMovementAdvanced>();
         if (pm != null && !pm.enabled)
@@ -61,7 +61,6 @@ public class SceneCameraBinder : MonoBehaviour
             var rb = player.GetComponent<Rigidbody>();
             if (rb != null && rb.isKinematic) rb.isKinematic = false;
             pm.enabled = true;
-            Debug.Log($"[CameraBinder] Healed local player movement (enabled={pm.enabled}, rb.kinematic={(rb != null ? rb.isKinematic.ToString() : "n/a")}).");
         }
 
         // Heal the other gated movement scripts too (same spawn-time race).
@@ -112,11 +111,10 @@ public class SceneCameraBinder : MonoBehaviour
             if (playerObj != null) tpc.playerObj = playerObj;
             if (orientation != null) tpc.orientation = orientation;
             if (combatLookAt != null) tpc.combatLookAt = combatLookAt;
-            Debug.Log($"[CameraBinder] ThirdPersonCam -> player={player.name}, playerObj={(playerObj != null ? playerObj.name : "NOT FOUND")}, orientation={(orientation != null ? orientation.name : "NOT FOUND")}, combatLookAt={(combatLookAt != null ? combatLookAt.name : "NOT FOUND")}");
 
             // NETCODE: the tutorial's three camera styles are all CinemachineFreeLook
             // rigs, switched by activating/deactivating them (keys 1/2/3). Re-point
-            // ONLY Follow/LookAt on each rig, exactly as the scene has them wired —
+            // ONLY Follow/LookAt on each rig, exactly as the scene has them wired â€”
             // activation states stay scene-authoritative (ThirdPersonCam GO = Basic).
             BindFreeLook(tpc.thirdPersonCam, followTarget, followTarget, "Basic/ThirdPersonCam");
             BindFreeLook(tpc.combatCam, followTarget, combatLookAt != null ? combatLookAt : followTarget, "Combat");
@@ -135,7 +133,6 @@ public class SceneCameraBinder : MonoBehaviour
 
         fl.Follow = follow;
         fl.LookAt = lookAt;
-        Debug.Log($"[CameraBinder] {label} rig [{rig.name}] -> Follow/LookAt = {follow.name} (scene-active: {rig.activeSelf})");
     }
 
     private void HideOfflinePlayerRig()
@@ -159,3 +156,5 @@ public class SceneCameraBinder : MonoBehaviour
         return null;
     }
 }
+
+

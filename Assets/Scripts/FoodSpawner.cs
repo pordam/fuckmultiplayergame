@@ -1,13 +1,13 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// FOOD SPAWNER — spawns FoodItem prefabs at this transform every X seconds
+/// FOOD SPAWNER â€” spawns FoodItem prefabs at this transform every X seconds
 /// (host-authoritative). Drop it on your bowl object; the food spawns at the
 /// spawner's position + SpawnLift (default 0.15m up, so it drops gently INTO
 /// the bowl instead of intersecting its geometry).
 ///
-/// SETUP: empty GameObject (or the bowl itself) → FoodSpawner + NetworkObject.
+/// SETUP: empty GameObject (or the bowl itself) â†’ FoodSpawner + NetworkObject.
 /// Assign foodPrefabs (the same FoodItem prefabs you placed in the scene).
 /// </summary>
 public class FoodSpawner : NetworkBehaviour
@@ -33,7 +33,7 @@ public class FoodSpawner : NetworkBehaviour
     public int maxAlive = 5;
     [Tooltip("Only spawn while the match is in the Playing phase.")]
     public bool onlyDuringMatch = true;
-    [Tooltip("Set automatically by a FoodSpawnCoordinator: when true this spawner does NOT time its own spawns — the coordinator picks when/where each item appears.")]
+    [Tooltip("Set automatically by a FoodSpawnCoordinator: when true this spawner does NOT time its own spawns â€” the coordinator picks when/where each item appears.")]
     [HideInInspector] public bool coordinated;
 
     private float _nextSpawnAt;
@@ -62,7 +62,7 @@ public class FoodSpawner : NetworkBehaviour
         }
 
         if (Time.time < _nextSpawnAt) return;
-        if (maxAlive > 0 && AliveCount() >= maxAlive) return; // cap reached — try again next tick
+        if (maxAlive > 0 && AliveCount() >= maxAlive) return; // cap reached â€” try again next tick
 
         SpawnFood();
         _nextSpawnAt = Time.time + spawnInterval;
@@ -101,11 +101,10 @@ public class FoodSpawner : NetworkBehaviour
         {
             no.Spawn(destroyWithScene: true);
             _spawnedTotal++;
-            Debug.Log($"[FoodSpawner] spawned food #{_spawnedTotal} at {pos} (alive: {AliveCount()}/{maxAlive})");
         }
         else
         {
-            Debug.LogError("[FoodSpawner] foodPrefab has no NetworkObject — food won't sync!", go);
+            Debug.LogError("[FoodSpawner] foodPrefab has no NetworkObject â€” food won't sync!", go);
             Destroy(go);
         }
     }
@@ -121,3 +120,4 @@ public class FoodSpawner : NetworkBehaviour
         return n;
     }
 }
+

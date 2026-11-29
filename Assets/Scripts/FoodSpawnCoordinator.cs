@@ -51,8 +51,6 @@ public class FoodSpawnCoordinator : MonoBehaviour
             if (s != null) s.coordinated = true; // silence their own timers
         if (spawners.Length == 0)
             Debug.LogWarning("[FoodCoordinator] No FoodSpawners found in scene.", this);
-        else
-            Debug.Log($"[FoodCoordinator] Managing {spawners.Length} spawner(s), interval {spawnInterval}s, field cap {maxOnField}.", this);
     }
 
     void Update()
@@ -114,3 +112,5 @@ public class FoodSpawnCoordinator : MonoBehaviour
         return n;
     }
 }
+
+

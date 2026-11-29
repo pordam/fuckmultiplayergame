@@ -126,7 +126,6 @@ public class TeamManager : NetworkBehaviour
 
         _teams[clientId] = current == 0 ? 1 : 0;
         RebuildAndSync();
-        Debug.Log($"[Teams] Client {clientId} switched to team {_teams[clientId]}");
 
         // RESPAWN WITH THE NEW TEAM'S IDENTITY: players persist across the
         // soft lobby reset (no scene reload), so a team switch must rebuild
@@ -160,7 +159,6 @@ public class TeamManager : NetworkBehaviour
         }
 
         ulong newTeam = (ulong)_teams[clientId];
-        Debug.Log($"[Teams] Respawning client {clientId} as team {newTeam} (new prefab + spawn point).");
         player.Despawn(destroy: true);
         spawner.SpawnPlayerForTeam(clientId, (int)newTeam);
     }
@@ -185,7 +183,6 @@ public class TeamManager : NetworkBehaviour
             _teams[ids[i]] = i < half ? 0 : 1;
 
         RebuildAndSync();
-        Debug.Log("[Teams] Shuffled - rosters synced to all clients");
 
         // RESPAWN EVERYONE (lobby only): same identity rule as Switch — the
         // new team's prefab (rat/mouse) + spawn side must apply, and players

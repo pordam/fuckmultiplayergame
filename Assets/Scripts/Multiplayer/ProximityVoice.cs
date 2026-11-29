@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Unity.Netcode;
 using Unity.Services.Vivox;
 using UnityEngine;
@@ -14,7 +14,7 @@ public class ProximityVoice : NetworkBehaviour
     // Full volume within this distance.
     [SerializeField] private int _conversationalDistance = 8;
 
-    // Optional — assign a child SpriteRenderer named "SpeakerIcon" in the prefab.
+    // Optional â€” assign a child SpriteRenderer named "SpeakerIcon" in the prefab.
     [SerializeField] private SpriteRenderer _speakerIcon;
 
     // Synced to all clients so each can show/hide the icon above remote players.
@@ -44,7 +44,7 @@ public class ProximityVoice : NetworkBehaviour
 
         // NETCODE: multiple player spawns in one session (host transition: local
         // host -> Relay host re-spawns the player) used to fire CONCURRENT Vivox
-        // logins/channel joins — the SDK's message pump dead-locks on that
+        // logins/channel joins â€” the SDK's message pump dead-locks on that
         // ("LoginSession: Invalid State") and froze the game at spawn.
         // One join attempt per player object, and skip entirely while a join is
         // already in flight anywhere.
@@ -76,10 +76,9 @@ public class ProximityVoice : NetworkBehaviour
     {
         var relay = FindFirstObjectByType<RelayManager>();
 
-        // Solo local host has no join code — skip voice.
+        // Solo local host has no join code â€” skip voice.
         if (relay == null || string.IsNullOrEmpty(relay.CurrentJoinCode))
         {
-            Debug.Log("[ProximityVoice] No Relay session — voice skipped for solo play.");
             ProximityVoice.JoinInFlight = false;
             return;
         }
@@ -92,7 +91,7 @@ public class ProximityVoice : NetworkBehaviour
 
         if (!VivoxService.Instance.IsLoggedIn)
         {
-            Debug.LogWarning("[ProximityVoice] Vivox login never settled — voice skipped this spawn.");
+            Debug.LogWarning("[ProximityVoice] Vivox login never settled â€” voice skipped this spawn.");
             ProximityVoice.JoinInFlight = false;
             return;
         }
@@ -103,13 +102,12 @@ public class ProximityVoice : NetworkBehaviour
         // ALREADY-IN-CHANNEL SHORT-CIRCUIT: a respawn (shuffle/team switch)
         // fires OnNetworkSpawn while the session is still in the channel. The
         // SDK logs the "already active" exception through its own internal
-        // logger even when the call otherwise resolves — the only way to keep
+        // logger even when the call otherwise resolves â€” the only way to keep
         // the console clean is to never issue the redundant join. Check the
         // SDK's live channel list first: if our channel is there, adopt it.
         if (VivoxService.Instance.ActiveChannels.ContainsKey(_channelName))
         {
             _inChannel = true;
-            Debug.Log($"[ProximityVoice] Channel '{_channelName}' already active — adopted existing session (no re-join).");
             ProximityVoice.JoinInFlight = false;
             return;
         }
@@ -135,15 +133,13 @@ public class ProximityVoice : NetworkBehaviour
                     AudioFadeModel.InverseByDistance));
 
             _inChannel = true;
-            Debug.Log($"[ProximityVoice] Joined channel '{_channelName}'");
         }
         catch (Exception e) when (e.Message.Contains("already an active channel"))
         {
             // IDEMPOTENT JOIN: we're already in the target channel (leave lost
-            // the race after all) — adopt it instead of failing. Voice keeps
+            // the race after all) â€” adopt it instead of failing. Voice keeps
             // working; Set3DPosition updates resume.
             _inChannel = true;
-            Debug.Log($"[ProximityVoice] Channel '{_channelName}' already active — adopted existing session.");
         }
         catch (Exception e)
         {
@@ -198,3 +194,4 @@ public class ProximityVoice : NetworkBehaviour
             IsSpeaking.Value = speaking;
     }
 }
+

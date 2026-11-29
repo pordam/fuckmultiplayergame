@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -48,6 +48,6 @@ static class TitleScreenSetup
 
         Undo.RegisterCreatedObjectUndo(go, "Create Title Screen");
         Selection.activeGameObject = go;
-        Debug.Log($"TitleScreen created/updated{(changed ? " (logo.png reimported as Sprite)" : "")}. Press Play to see the tilt.");
     }
 }
+

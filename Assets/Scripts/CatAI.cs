@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Unity.Netcode;
 using UnityEngine.AI;
 
@@ -6,9 +6,9 @@ using UnityEngine.AI;
 /// SERVER-AUTHORITATIVE cat enemy (host simulates everything; clients see the
 /// synced transform + a synced IsWalking bool for the animator).
 ///
-/// STATES: Roam (random NavMesh walk + idle pauses) → Chase (radius + LOS
-/// detection, faster when the prey carries food) → Catch (fling along the
-/// player's momentum, stun, food drop, post-catch cooldown) → back to Roam.
+/// STATES: Roam (random NavMesh walk + idle pauses) â†’ Chase (radius + LOS
+/// detection, faster when the prey carries food) â†’ Catch (fling along the
+/// player's momentum, stun, food drop, post-catch cooldown) â†’ back to Roam.
 ///
 /// NETCODE: the fling impulse is applied ON THE FLUNG PLAYER'S MACHINE via a
 /// targeted ClientRpc (each player's physics is owner-simulated). The food
@@ -27,7 +27,7 @@ public class CatAI : NetworkBehaviour
     public float detectRadius = 4f;
     [Tooltip("Radius at which a FOOD-CARRYING player is noticed (bigger).")]
     public float foodDetectRadius = 6f;
-    [Tooltip("Escape distance multiplier — cat gives up beyond detectRadius × this.")]
+    [Tooltip("Escape distance multiplier â€” cat gives up beyond detectRadius Ã— this.")]
     public float loseRadiusFactor = 1.6f;
     [Tooltip("Distance at which the cat catches (flings) the player.")]
     public float catchRadius = 0.35f;
@@ -62,7 +62,7 @@ public class CatAI : NetworkBehaviour
     private readonly System.Collections.Generic.Dictionary<ulong, float> _flungUntil = new();
 
     // GAME-PHASE GATE: the cat does nothing until the host presses Start
-    // (GameManager state flips to Playing). Before that it freezes — no roam,
+    // (GameManager state flips to Playing). Before that it freezes â€” no roam,
     // no chase, no catches, animator held on Idle. Checked on ALL machines so
     // the synced transform also holds still pre-start.
     private bool GameRunning =>
@@ -80,7 +80,7 @@ public class CatAI : NetworkBehaviour
         WalkingNet.OnValueChanged += (_, now) => ApplyAnimation(now);
         ApplyAnimation(WalkingNet.Value);
 
-        // Remember the scene placement — the lobby-return reset teleports the
+        // Remember the scene placement â€” the lobby-return reset teleports the
         // cat back here and clears any chase state.
         _homePosition = transform.position;
     }
@@ -102,7 +102,7 @@ public class CatAI : NetworkBehaviour
         if (_agent != null && _agent.isOnNavMesh)
         {
             _agent.ResetPath();
-            _agent.Warp(_homePosition); // NavMeshAgent teleport — SetPosition fights the agent
+            _agent.Warp(_homePosition); // NavMeshAgent teleport â€” SetPosition fights the agent
             _agent.speed = roamSpeed;
         }
         else
@@ -110,7 +110,6 @@ public class CatAI : NetworkBehaviour
             transform.position = _homePosition;
         }
 
-        Debug.Log("[Cat] Reset to home position and roam state.");
     }
 
     private void Start()
@@ -128,7 +127,7 @@ public class CatAI : NetworkBehaviour
     private void Update()
     {
         // GAME-PHASE GATE: freeze everything until the host starts the game.
-        // Applies on every machine — the host skips simulation, clients keep
+        // Applies on every machine â€” the host skips simulation, clients keep
         // the animator pinned to Idle so nobody sees a pre-start strutter.
         if (!GameRunning)
         {
@@ -144,7 +143,7 @@ public class CatAI : NetworkBehaviour
         if (_agent == null || !_agent.isActiveAndEnabled || !_agent.isOnNavMesh)
         {
             if (Time.frameCount % 300 == 0)
-                Debug.LogWarning("[Cat] No NavMesh under the cat — bake one (Window > AI > Navigation). Cat frozen until then.");
+                Debug.LogWarning("[Cat] No NavMesh under the cat â€” bake one (Window > AI > Navigation). Cat frozen until then.");
             SetWalking(false);
             return;
         }
@@ -245,9 +244,9 @@ public class CatAI : NetworkBehaviour
             Transform t = playerObj.transform;
             float dist = FlatDistance(transform.position, t.position);
 
-            // Skip recently-flung players — during their stun/invuln window the
+            // Skip recently-flung players â€” during their stun/invuln window the
             // cat loses interest entirely (otherwise it hovers over the stunned
-            // rat and re-catches the instant the sit ends — the catch loop).
+            // rat and re-catches the instant the sit ends â€” the catch loop).
             if (_flungUntil.TryGetValue(client.ClientId, out float until) && Time.time < until)
                 continue;
 
@@ -311,10 +310,9 @@ public class CatAI : NetworkBehaviour
     {
         _state = State.Chase;
         _target = t;
-        Debug.Log($"[Cat] CHASE → {t.name}");
     }
 
-    // ---------------- CATCH / FLING (server → owner rpc) ----------------
+    // ---------------- CATCH / FLING (server â†’ owner rpc) ----------------
 
     private void FlingTarget(Transform t)
     {
@@ -340,7 +338,6 @@ public class CatAI : NetworkBehaviour
         if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
         dir.Normalize();
 
-        Debug.Log($"[Cat] CAUGHT {t.name} — fling dir={dir} force={flingForce}");
 
         // SERVER: pop the food claim(s) first (server-owned variable).
         foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
@@ -355,10 +352,10 @@ public class CatAI : NetworkBehaviour
         FlingClientRpc(dir, flingForce, flingUp, stunDuration, rpcParams);
     }
 
-    /// <summary>Runs ON THE FLUNG PLAYER'S MACHINE — but on the CAT's object, so
+    /// <summary>Runs ON THE FLUNG PLAYER'S MACHINE â€” but on the CAT's object, so
     /// all component lookups must resolve the LOCAL PLAYER explicitly (the flung
     /// player is this machine's LocalClient.PlayerObject). Grabbing components
-    /// with GetComponent here returned the CAT's (null rb — no fling, no stun).
+    /// with GetComponent here returned the CAT's (null rb â€” no fling, no stun).
     /// Applies the fling impulse, freezes movement, and pops the food out.</summary>
     [ClientRpc]
     private void FlingClientRpc(Vector3 dir, float force, float up, float stun, ClientRpcParams rpcParams = default)
@@ -385,13 +382,12 @@ public class CatAI : NetworkBehaviour
             Invoke(nameof(Unstun), stun);
         }
 
-        // FOOD DROP: this machine was carrying — release with a pop.
+        // FOOD DROP: this machine was carrying â€” release with a pop.
         foreach (var f in FindObjectsByType<FoodItem>(FindObjectsSortMode.None))
         {
             if (f.HeldByLocal)
             {
                 f.ReleaseAndLaunch(dir * 0.8f + Vector3.up * 0.5f);
-                Debug.Log("[Cat] Food dropped by the fling");
             }
         }
     }
@@ -424,7 +420,7 @@ public class CatAI : NetworkBehaviour
                 return;
             }
         }
-        // No valid point found — Roam tick retries next frame.
+        // No valid point found â€” Roam tick retries next frame.
     }
 
     // ---------------- ANIMATION (all machines) ----------------
@@ -450,3 +446,4 @@ public class CatAI : NetworkBehaviour
         return d.magnitude;
     }
 }
+
