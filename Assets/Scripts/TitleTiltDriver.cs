@@ -65,9 +65,20 @@ public class TitleTiltDriver : MonoBehaviour
         var shader = Shader.Find(ShaderName);
         if (shader == null)
         {
-            Debug.LogError($"TitleTiltDriver: shader '{ShaderName}' not found -- check Assets/Shaders/TitleTilt.shader compiles.");
-            enabled = false;
-            return;
+            // BUILD FIX: Shader.Find only finds shaders that are INCLUDED IN THE
+            // BUILD. This material is created purely at runtime (never saved as
+            // an asset), so nothing referenced the shader by asset — Unity's
+            // stripping excluded it and the cards rendered broken/magenta in
+            // exported builds (fine in Editor, where every shader is loaded).
+            // The shader now LIVES in Assets/Resources/TitleTiltInclude/ which
+            // forces Unity to always include it (never delete that folder).
+            shader = Resources.Load<Shader>("TitleTiltInclude/TitleTilt");
+            if (shader == null)
+            {
+                Debug.LogError($"TitleTiltDriver: shader '{ShaderName}' not found — check Assets/Resources/TitleTiltInclude/ still contains TitleTilt.shader.");
+                enabled = false;
+                return;
+            }
         }
 
         // one material instance per Graphic under this rect: the whole title
