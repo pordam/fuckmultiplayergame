@@ -45,7 +45,17 @@ public class SfxManager : NetworkBehaviour
 
     private void Awake()
     {
+        // SINGLE-INSTANCE GUARD: the bootstrap on GameManager plus a manually
+        // added component (MatchManager) can yield two managers → double
+        // relays and competing banks. First one wins; later duplicates
+        // self-destruct.
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+            return;
+        }
         Instance = this;
+
         _2d = gameObject.AddComponent<AudioSource>();
         _2d.playOnAwake = false;
         _2d.spatialBlend = 0f;
@@ -53,6 +63,14 @@ public class SfxManager : NetworkBehaviour
         foreach (var e in entries)
             if (e != null && e.clips != null && e.clips.Length > 0)
                 _bank[e.id] = e;
+
+        // BANK AUDIT: say exactly what loaded, so an empty bank is visible
+        // instead of silent (the "no sound" debugging session).
+        var summary = new System.Text.StringBuilder();
+        foreach (var e in entries)
+            if (e != null)
+                summary.Append($"\n  {e.id}: {(e.clips != null ? e.clips.Length : 0)} clip(s)");
+        Debug.Log($"[SfxManager] bank on '{name}':{summary}", this);
     }
 
     /// <summary>HOST-SIDE auto-bank: maps the files in Assets/_SFX to ids by

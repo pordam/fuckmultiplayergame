@@ -1543,6 +1543,7 @@ GameObject:
   - component: {fileID: 814101579}
   - component: {fileID: 814101578}
   - component: {fileID: 814101580}
+  - component: {fileID: 814101581}
   m_Layer: 0
   m_Name: MatchManager
   m_TagString: Untagged
@@ -1630,6 +1631,23 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: -1
   returnToLobbyDelay: 5
+--- !u!114 &814101581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 814101577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0617ec3cc8c0a4c42ba1bef9cdb48ebc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SfxManager
+  ShowTopMostFoldoutHeaderGroup: 1
+  entries: []
+  basePitch: 1
+  musicClip: {fileID: 8300000, guid: b0c5fbba9f2e64042b29c4981b5ce6e1, type: 3}
+  musicVolume: 0.5
 --- !u!1001 &831029367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1752,37 +1770,6 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -112.26858, y: -1.39783, z: -15.56386}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &880056061
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 880056062}
-  m_Layer: 0
-  m_Name: SFXMANAGER
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &880056062
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880056061}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -108.64843, y: -1.69434, z: -16.44758}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -33058,4 +33045,3 @@ SceneRoots:
   - {fileID: 505908706}
   - {fileID: 1394751550}
   - {fileID: 814101579}
-  - {fileID: 880056062}
