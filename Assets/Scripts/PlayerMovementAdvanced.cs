@@ -514,7 +514,16 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 		moveSpeed = desiredMoveSpeed;
 	}
 
-	private void UpdateModelFacing()
+		// NETWORKED FACING: the model child's yaw, written by the owner, read by
+	// puppets. The root never rotates (Rigidbody + camera rig depend on it),
+	// and ClientNetworkTransform only syncs the root — without this variable
+	// puppets see every other player frozen at spawn rotation ("P1 faces
+	// sideways all the time").
+	private readonly NetworkVariable<float> FacingYaw = new NetworkVariable<float>(
+		0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+	private float _lastSentYaw;
+private void UpdateModelFacing()
 	{
 		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
 		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
@@ -531,15 +540,36 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 		//IL_00a9: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00ae: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00bb: Unknown result type (might be due to invalid IL or missing references)
-		if (!((Object)(object)modelTransform == (Object)null) && (horizontalInput != 0f || verticalInput != 0f))
+		if ((Object)(object)modelTransform == (Object)null) return;
+
+		if (IsOwner)
 		{
-			Vector3 val = orientation.forward * verticalInput + orientation.right * horizontalInput;
-			val.y = 0f;
-			if (!(val.sqrMagnitude < 0.0001f))
+			// Owner: local rotation (keep last facing when idle) + publish yaw.
+			if (horizontalInput != 0f || verticalInput != 0f)
 			{
-				Quaternion val2 = Quaternion.LookRotation(val, Vector3.up) * Quaternion.Euler(0f, modelYawOffset, 0f);
-				modelTransform.rotation = Quaternion.RotateTowards(modelTransform.rotation, val2, modelTurnSpeed * Time.deltaTime);
+				Vector3 val = orientation.forward * verticalInput + orientation.right * horizontalInput;
+				val.y = 0f;
+				if (!(val.sqrMagnitude < 0.0001f))
+				{
+					Quaternion val2 = Quaternion.LookRotation(val, Vector3.up) * Quaternion.Euler(0f, modelYawOffset, 0f);
+					modelTransform.rotation = Quaternion.RotateTowards(modelTransform.rotation, val2, modelTurnSpeed * Time.deltaTime);
+				}
 			}
+
+			// Publish yaw only when it meaningfully changed (delta compression).
+			float yaw = modelTransform.eulerAngles.y;
+			if (Mathf.Abs(Mathf.DeltaAngle(yaw, _lastSentYaw)) > 2f)
+			{
+				FacingYaw.Value = yaw;
+				_lastSentYaw = yaw;
+			}
+		}
+		else
+		{
+			// Puppet: ease the model toward the owner's replicated yaw.
+			float current = modelTransform.eulerAngles.y;
+			float next = Mathf.MoveTowardsAngle(current, FacingYaw.Value, modelTurnSpeed * Time.deltaTime);
+			modelTransform.rotation = Quaternion.Euler(modelTransform.eulerAngles.x, next, modelTransform.eulerAngles.z);
 		}
 	}
 
@@ -853,6 +883,7 @@ private void MovePlayer()
 
 
 }
+
 
 
 
