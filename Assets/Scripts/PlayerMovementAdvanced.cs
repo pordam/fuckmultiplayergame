@@ -148,7 +148,7 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 
 	[Tooltip("How fast the model turns toward the movement direction (degrees per second).")]
 	[SerializeField]
-	private float modelTurnSpeed = 720f;
+	public float modelTurnSpeed = 720f;
 
 	[Tooltip("Extra yaw applied to the facing target â€” set 180 if the model walks backwards (FBX forward-axis mismatch).")]
 	[SerializeField]
@@ -241,6 +241,23 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 				component.isKinematic = true;
 			}
 			((Behaviour)this).enabled = false;
+
+			// PUPPET FACING: this component is disabled for puppets (input off),
+			// but the model must still turn to the replicated FacingYaw. Run the
+			// puppet-side facing on a separate always-enabled helper component
+			// so rotation sync survives the disable.
+			if (modelTransform == null)
+				modelTransform = transform.Find("ModelHolder");
+			if (modelTransform == null)
+			{
+				Transform t = transform.Find("Model");
+				if (t != null) modelTransform = t;
+			}
+			if (modelTransform != null)
+			{
+				var driver = modelTransform.gameObject.AddComponent<PuppetFacingDriver>();
+				driver.source = this;
+			}
 		}
 		else if ((Object)(object)rb != (Object)null)
 		{
@@ -519,7 +536,7 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 	// and ClientNetworkTransform only syncs the root — without this variable
 	// puppets see every other player frozen at spawn rotation ("P1 faces
 	// sideways all the time").
-	private readonly NetworkVariable<float> FacingYaw = new NetworkVariable<float>(
+	public readonly NetworkVariable<float> FacingYaw = new NetworkVariable<float>(
 		0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
 	private float _lastSentYaw;
@@ -883,6 +900,7 @@ private void MovePlayer()
 
 
 }
+
 
 
 
