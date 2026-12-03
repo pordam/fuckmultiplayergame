@@ -73,24 +73,39 @@ public class SfxManager : NetworkBehaviour
         Debug.Log($"[SfxManager] bank on '{name}':{summary}", this);
     }
 
-    /// <summary>HOST-SIDE auto-bank: maps the files in Assets/_SFX to ids by
-    /// name, so the game has sound the moment clips are dropped in the folder
-    /// (no Inspector wiring). Inspector entries still override these.</summary>
+    /// <summary>HOST-SIDE auto-bank: MERGES defaults with whatever the user
+    /// assigned in the Inspector. Previously it skipped itself whenever ANY
+    /// entries existed — so a partial Inspector array (Throw + UIClick only)
+    /// left Score/Pickup/CatAlert dead. Now: auto entries fill the gaps,
+    /// Inspector assignments always win.</summary>
     private void AutoWire()
     {
-        if (entries != null && entries.Length > 0) return;
-
-        var throwClips = LoadAll("ballthrow", "ballthrow2");
-        var list = new List<Entry>
+        var defaults = new List<Entry>
         {
-            new Entry { id = SfxId.Throw,      clips = throwClips,  volume = 0.9f, pitchJitter = 0.15f, positional = true },
+            new Entry { id = SfxId.Throw,      clips = LoadAll("ballthrow", "ballthrow2"), volume = 0.9f, pitchJitter = 0.15f, positional = true },
             new Entry { id = SfxId.Pickup,     clips = LoadAll("buttonsfx"), volume = 0.8f, pitchJitter = 0.2f },
             new Entry { id = SfxId.UIClick,    clips = LoadAll("buttonsfx"), volume = 0.7f, pitchJitter = 0.15f },
             new Entry { id = SfxId.Score,      clips = LoadAll("goal"),      volume = 1f,   pitchJitter = 0.1f },
             new Entry { id = SfxId.CatAlert,   clips = LoadAll("catwalk"),   volume = 0.8f, pitchJitter = 0.2f, positional = true },
             new Entry { id = SfxId.Footstep,   clips = LoadAll("mouse walk", "rat walk"), volume = 0.5f, pitchJitter = 0.25f, positional = true },
         };
-        entries = list.ToArray();
+
+        if (entries == null || entries.Length == 0)
+        {
+            entries = defaults.ToArray();
+            return;
+        }
+
+        // Merge: Inspector entries take precedence per id; defaults fill
+        // every id the user didn't define.
+        var merged = new Dictionary<SfxId, Entry>();
+        foreach (var e in entries)
+            if (e != null && e.clips != null && e.clips.Length > 0)
+                merged[e.id] = e;
+        foreach (var d in defaults)
+            if (!merged.ContainsKey(d.id))
+                merged[d.id] = d;
+        entries = new List<Entry>(merged.Values).ToArray();
     }
 
     private static AudioClip[] LoadAll(params string[] namePrefixes)

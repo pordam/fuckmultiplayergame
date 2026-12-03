@@ -102,15 +102,15 @@ public class LobbyUI : MonoBehaviour
         if (_shuffleBtn == null || _switchTeamBtn == null || _redTeamLabel == null || _blueTeamLabel == null)
             Debug.LogWarning("[LobbyUI] Team UI elements missing from UXML â€” expected: shuffle-btn, switch-team-btn, red-team-label, blue-team-label. Add them to the lobby UXML for team selection.", this);
 
-        if (_hostBtn != null) _hostBtn.clicked += () => HostClicked?.Invoke();
-        if (_joinBtn != null) _joinBtn.clicked += () => { JoinClicked?.Invoke(); };
-        if (_startBtn != null) _startBtn.clicked += () => { StartClicked?.Invoke(); };
-        if (_leaveBtn != null) _leaveBtn.clicked += () => { LeaveClicked?.Invoke(); };
-        if (_quitBtn != null) _quitBtn.clicked += () => { QuitClicked?.Invoke(); };
+        if (_hostBtn != null) _hostBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); HostClicked?.Invoke(); };
+        if (_joinBtn != null) _joinBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); JoinClicked?.Invoke(); };
+        if (_startBtn != null) _startBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); StartClicked?.Invoke(); };
+        if (_leaveBtn != null) _leaveBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); LeaveClicked?.Invoke(); };
+        if (_quitBtn != null) _quitBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); QuitClicked?.Invoke(); };
         if (_copyBtn != null) _copyBtn.clicked += () => GUIUtility.systemCopyBuffer = _currentJoinCode;
 
-        if (_shuffleBtn != null) _shuffleBtn.clicked += () => { ShuffleClicked?.Invoke(); };
-        if (_switchTeamBtn != null) _switchTeamBtn.clicked += () => { SwitchTeamClicked?.Invoke(); };
+        if (_shuffleBtn != null) _shuffleBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); ShuffleClicked?.Invoke(); };
+        if (_switchTeamBtn != null) _switchTeamBtn.clicked += () => { SfxManager.Play(SfxManager.SfxId.UIClick); SwitchTeamClicked?.Invoke(); };
 
         if (_joinCodeField != null)
             _joinCodeField.RegisterValueChangedCallback(e => JoinCode = e.newValue);
@@ -248,5 +248,6 @@ public class LobbyUI : MonoBehaviour
     private void Show(VisualElement el) { if (el != null) el.style.display = DisplayStyle.Flex; }
     private void Hide(VisualElement el) { if (el != null) el.style.display = DisplayStyle.None; }
 }
+
 
 
