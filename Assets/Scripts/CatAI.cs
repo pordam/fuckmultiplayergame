@@ -309,6 +309,7 @@ public class CatAI : NetworkBehaviour
     private void BeginChase(Transform t)
     {
         _state = State.Chase;
+        SfxManager.PlayAt(SfxManager.SfxId.CatAlert, transform.position); // meow — everyone nearby hears the hunt begin
         _target = t;
     }
 
@@ -446,4 +447,5 @@ public class CatAI : NetworkBehaviour
         return d.magnitude;
     }
 }
+
 

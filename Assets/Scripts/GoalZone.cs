@@ -131,6 +131,7 @@ public class GoalZone : NetworkBehaviour
             if (f.StoredByTeam.Value != teamThatScoresHere)
             {
                 f.StoredByTeam.Value = teamThatScoresHere;
+                SfxManager.Play(SfxManager.SfxId.Score); // global: everyone hears the goal
             }
         }
     }

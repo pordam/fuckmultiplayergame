@@ -230,6 +230,7 @@ public class PlayerThrowing : NetworkBehaviour
         // starts ("ground push is barely a dash").
         if (movement == null) movement = GetComponent<PlayerMovementAdvanced>();
         if (movement != null) movement.OpenDashWindow(0.35f);
+        SfxManager.Play(SfxManager.SfxId.Push); // dash whoosh
     }
 
     // (Push tuning fields live at the top of the class, in the
@@ -296,6 +297,7 @@ public class PlayerThrowing : NetworkBehaviour
         {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, 0f), rb.linearVelocity.z);
             rb.AddForce(dir * force + Vector3.up * up, ForceMode.Impulse);
+            SfxManager.Play(SfxManager.SfxId.PushHit); // thump on the victim's machine
         }
 
         // Short stun (same restricted flag the cat fling uses).
@@ -363,6 +365,7 @@ public class PlayerThrowing : NetworkBehaviour
 
         if (best != null)
         {
+            SfxManager.Play(SfxManager.SfxId.Pickup);
             RequestPickupServerRpc(best.GetComponent<NetworkObject>());
             return;
         }
@@ -537,6 +540,7 @@ public class PlayerThrowing : NetworkBehaviour
             // round-trip let the carry logic / transform sync stomp the velocity
             // (ball dropped with no arc on P2).
             carrying.ReleaseAndLaunch(velocity);
+            SfxManager.Play(SfxManager.SfxId.Throw); // random-pitch throw sound
 
             // server bookkeeping (clears holder claim + relays the launch to
             // any other machines' ReleaseAndLaunch for their kinematic copies)
@@ -612,6 +616,7 @@ public class PlayerThrowing : NetworkBehaviour
         movement.SpeedMultiplier = LocallyHeldFood != null ? holdSprintFactor : 1f;
     }
 }
+
 
 
 

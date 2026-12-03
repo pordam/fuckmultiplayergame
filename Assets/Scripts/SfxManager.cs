@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// GLOBAL SFX — one-shot sounds with random pitch variation so repeated
+/// plays never sound identical. Drop clip arrays per event in the Inspector.
+///
+/// SETUP: one component on the "-- Net --" GameObject (needs its
+/// NetworkObject for the relay). Call SfxManager.Play(SfxId.X) statically
+/// from anywhere; PlayAt for world-positioned sounds. ClientRPC relays to
+/// every machine.
+///
+/// SOUND BANK: the entries array is auto-populated in Awake from
+/// Assets/_SFX by convention (see AutoWire) if left empty — file names map:
+///   ballthrow/ballthrow2 → Throw, buttonsfx → UIClick, goal → Score,
+///   catwalk → CatAlert, mouse walk/rat walk → footstep alternates.
+/// </summary>
+public class SfxManager : NetworkBehaviour
+{
+    public static SfxManager Instance { get; private set; }
+
+    public enum SfxId { Throw, Pickup, Steal, Push, PushHit, Score, CatAlert, CatPounce, UIClick, Horn, Stun, Footstep }
+
+    [System.Serializable]
+    public class Entry
+    {
+        public SfxId id;
+        public AudioClip[] clips;      // one or more — picks a random one per play
+        [Range(0f, 1f)] public float volume = 1f;
+        [Tooltip("Random pitch range around 1. 0.12 = subtle variation (recommended); 0.3+ = wild.")]
+        public float pitchJitter = 0.12f;
+        public bool positional;        // 3D world-positioned vs global 2D
+    }
+
+    [Header("Sound bank (auto-wired from Assets/_SFX if empty)")]
+    [SerializeField] private Entry[] entries;
+
+    [Header("Pitch")]
+    [Tooltip("Global pitch multiplier. 1 = normal.")]
+    [SerializeField] private float basePitch = 1f;
+
+    private readonly Dictionary<SfxId, Entry> _bank = new();
+    private AudioSource _2d;
+
+    private void Awake()
+    {
+        Instance = this;
+        _2d = gameObject.AddComponent<AudioSource>();
+        _2d.playOnAwake = false;
+        _2d.spatialBlend = 0f;
+        AutoWire();
+        foreach (var e in entries)
+            if (e != null && e.clips != null && e.clips.Length > 0)
+                _bank[e.id] = e;
+    }
+
+    /// <summary>HOST-SIDE auto-bank: maps the files in Assets/_SFX to ids by
+    /// name, so the game has sound the moment clips are dropped in the folder
+    /// (no Inspector wiring). Inspector entries still override these.</summary>
+    private void AutoWire()
+    {
+        if (entries != null && entries.Length > 0) return;
+
+        var throwClips = LoadAll("ballthrow", "ballthrow2");
+        var list = new List<Entry>
+        {
+            new Entry { id = SfxId.Throw,      clips = throwClips,  volume = 0.9f, pitchJitter = 0.15f, positional = true },
+            new Entry { id = SfxId.Pickup,     clips = LoadAll("buttonsfx"), volume = 0.8f, pitchJitter = 0.2f },
+            new Entry { id = SfxId.UIClick,    clips = LoadAll("buttonsfx"), volume = 0.7f, pitchJitter = 0.15f },
+            new Entry { id = SfxId.Score,      clips = LoadAll("goal"),      volume = 1f,   pitchJitter = 0.1f },
+            new Entry { id = SfxId.CatAlert,   clips = LoadAll("catwalk"),   volume = 0.8f, pitchJitter = 0.2f, positional = true },
+            new Entry { id = SfxId.Footstep,   clips = LoadAll("mouse walk", "rat walk"), volume = 0.5f, pitchJitter = 0.25f, positional = true },
+        };
+        entries = list.ToArray();
+    }
+
+    private static AudioClip[] LoadAll(params string[] namePrefixes)
+    {
+        var found = new List<AudioClip>();
+        foreach (var prefix in namePrefixes)
+            foreach (var clip in Resources.FindObjectsOfTypeAll<AudioClip>())
+                if (clip.name.ToLowerInvariant().StartsWith(prefix.ToLowerInvariant()))
+                    if (!found.Contains(clip)) found.Add(clip);
+        return found.ToArray();
+    }
+
+    /// <summary>Fire-and-forget, global (UI/world-global sounds).</summary>
+    public static void Play(SfxId id) => Play(id, Vector3.zero, false);
+
+    /// <summary>Positional: everyone hears it from the world position.</summary>
+    public static void PlayAt(SfxId id, Vector3 pos) => Play(id, pos, true);
+
+    private static void Play(SfxId id, Vector3 pos, bool positional)
+    {
+        if (Instance == null) return;
+        Instance.PlayLocal(id, pos, positional); // caller hears immediately
+        if (Instance.IsServer)
+            Instance.RelayClientRpc(id, pos, positional);
+    }
+
+    [ClientRpc]
+    private void RelayClientRpc(SfxId id, Vector3 pos, bool positional)
+    {
+        if (IsServer) return; // host already played it
+        PlayLocal(id, pos, positional);
+    }
+
+    private void PlayLocal(SfxId id, Vector3 pos, bool positional)
+    {
+        if (!_bank.TryGetValue(id, out var e)) return;
+
+        var clip = e.clips[Random.Range(0, e.clips.Length)];
+        if (clip == null) return;
+
+        // THE VARIATION: random pitch around base ± jitter each play.
+        float pitch = basePitch * (1f + Random.Range(-e.pitchJitter, e.pitchJitter));
+
+        if (positional)
+        {
+            var go = new GameObject($"sfx_{id}");
+            go.transform.position = pos;
+            var src = go.AddComponent<AudioSource>();
+            src.spatialBlend = 1f;
+            src.minDistance = 1f;
+            src.maxDistance = 15f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.pitch = pitch;
+            src.PlayOneShot(clip, e.volume);
+            Destroy(go, clip.length / Mathf.Max(0.1f, pitch) + 0.5f);
+        }
+        else
+        {
+            _2d.pitch = pitch;
+            _2d.PlayOneShot(clip, e.volume);
+        }
+    }
+}
