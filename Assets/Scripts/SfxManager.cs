@@ -135,4 +135,58 @@ public class SfxManager : NetworkBehaviour
             _2d.PlayOneShot(clip, e.volume);
         }
     }
+
+    // ---------------- GAME MUSIC ----------------
+    // Separate from the SFX bank: ONE looping track, NO pitch randomization
+    // (music must play exactly as authored). Auto-finds a clip named
+    // "music"/"theme"/"bgm" anywhere in the project (e.g. Assets/_SFX/music.ogg),
+    // or assign musicClip manually in the Inspector to override.
+
+    private AudioSource _music;
+
+    [Header("Music")]
+    [Tooltip("Looping game music. Leave EMPTY to auto-find a clip named music/theme/bgm in the project.")]
+    [SerializeField] private AudioClip musicClip;
+    [Range(0f, 1f)] public float musicVolume = 0.5f;
+
+    private void Start()
+    {
+        if (musicClip == null)
+        {
+            foreach (var name in new[] { "music", "theme", "bgm" })
+            {
+                musicClip = FindClipByName(name);
+                if (musicClip != null) break;
+            }
+        }
+        if (musicClip == null)
+        {
+            Debug.LogWarning("[SfxManager] No music clip found — drop a file named music.wav/.ogg/.mp3 (or theme/bgm) anywhere in Assets, or assign SfxManager.musicClip in the Inspector.");
+            return;
+        }
+
+        _music = gameObject.AddComponent<AudioSource>();
+        _music.clip = musicClip;
+        _music.loop = true;          // music loops forever
+        _music.playOnAwake = false;
+        _music.pitch = 1f;           // NEVER randomized — music stays authentic
+        _music.spatialBlend = 0f;    // global — same for every player, not positional
+        _music.volume = musicVolume;
+        _music.Play();
+    }
+
+    private static AudioClip FindClipByName(string namePart)
+    {
+        foreach (var clip in Resources.FindObjectsOfTypeAll<AudioClip>())
+            if (clip.name.ToLowerInvariant().Contains(namePart))
+                return clip;
+        return null;
+    }
+
+    /// <summary>Volume dial for a future settings slider (0–1).</summary>
+    public void SetMusicVolume(float v)
+    {
+        musicVolume = Mathf.Clamp01(v);
+        if (_music != null) _music.volume = musicVolume;
+    }
 }

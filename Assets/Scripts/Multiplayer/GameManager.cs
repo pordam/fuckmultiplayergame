@@ -24,7 +24,18 @@ public class GameManager : NetworkBehaviour
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
 
-    private void Awake() => Instance = this;
+    private void Awake()
+    {
+        Instance = this;
+
+        // BOOTSTRAP SFX: the SfxManager must live on a NetworkObject-bearing
+        // object but NOT on the NetworkManager itself (NGO forbids
+        // NetworkBehaviours there). GameManager qualifies — self-install so
+        // scene wiring can never be forgotten again (sound silently absent
+        // otherwise: static Play() no-ops without an instance).
+        if (GetComponent<SfxManager>() == null)
+            gameObject.AddComponent<SfxManager>();
+    }
 
     public override void OnNetworkSpawn()
     {
