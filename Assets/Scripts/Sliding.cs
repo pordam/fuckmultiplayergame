@@ -364,6 +364,7 @@ public class Sliding : MonoBehaviour
         playerObj.localScale = new Vector3(playerObj.localScale.x, slideYScale, playerObj.localScale.z);
         rb.linearVelocity = new Vector3(slideDir.x * slideMomentum, rb.linearVelocity.y, slideDir.z * slideMomentum);
         rb.AddForce(Vector3.down * 5f, ForceMode.Impulse); // seat the slide
+        SfxManager.PlayAt(SfxManager.SfxId.Slide, transform.position); // positional — everyone hears the slide start
     }
 
     private void FixedUpdate()
