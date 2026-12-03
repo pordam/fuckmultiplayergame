@@ -280,6 +280,7 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 		TextStuff();
 		UpdateModelFacing();
 		VoidSafetyNet();
+		UpdateFootsteps();
 		if (!grounded && rb.linearVelocity.y < 0f)
 		{
 			LastFallImpactSpeed = 0f - rb.linearVelocity.y;
@@ -636,7 +637,36 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 	/// <summary>Open the dash window: clamp + drag are suspended for
 	/// duration seconds (the push dash calls this on the owner).</summary>
 	public void OpenDashWindow(float duration) => dashUntil = Time.time + duration;
-	private void MovePlayer()
+	    // ---------------- FOOTSTEPS ----------------
+    // Timed footstep loop: plays the Footstep sfx every stepInterval seconds
+    // while grounded AND moving. Speed-scaled (sprint = faster steps).
+    // SILENT unless the Footstep entry has clips assigned in the Inspector.
+    [Header("Footsteps")]
+    [SerializeField] private float stepIntervalWalk = 0.4f;
+    [SerializeField] private float stepIntervalSprint = 0.28f;
+
+    private float _stepTimer;
+
+    private void UpdateFootsteps()
+    {
+        if (!IsOwner) return; // puppets are heard via the owner's relay
+
+        bool moving = (horizontalInput != 0f || verticalInput != 0f) && grounded && !sliding;
+        if (!moving)
+        {
+            _stepTimer = 0f; // reset so the first step after stopping is instant
+            return;
+        }
+
+        bool sprinting = Input.GetKey(sprintKey);
+        _stepTimer -= Time.deltaTime;
+        if (_stepTimer <= 0f)
+        {
+            _stepTimer = sprinting ? stepIntervalSprint : stepIntervalWalk;
+            SfxManager.PlayAt(SfxManager.SfxId.Footstep, transform.position);
+        }
+    }
+private void MovePlayer()
 	{
 		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0032: Unknown result type (might be due to invalid IL or missing references)
@@ -823,6 +853,8 @@ public class PlayerMovementAdvanced : NetworkBehaviour
 
 
 }
+
+
 
 
 
