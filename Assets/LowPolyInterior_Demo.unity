@@ -1644,10 +1644,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SfxManager
   ShowTopMostFoldoutHeaderGroup: 1
-  entries: []
+  entries:
+  - id: 0
+    clips:
+    - {fileID: 8300000, guid: 4a5cb9f71ec71a449a9bf0badbd065bf, type: 3}
+    volume: 0.575
+    pitchJitter: 0
+    positional: 0
+  - id: 8
+    clips:
+    - {fileID: 8300000, guid: 409cbbdd6571acf4c88588ba90cb96ae, type: 3}
+    volume: 0.575
+    pitchJitter: 0
+    positional: 0
+  - id: 11
+    clips:
+    - {fileID: 8300000, guid: e4c81d2e51b4f534d9cc339431040f36, type: 3}
+    volume: 0.926
+    pitchJitter: 0
+    positional: 0
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: 7e2689406c974034f807d237cb636cb6, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 10
+    clips:
+    - {fileID: 8300000, guid: 2631a8eddd39e654a87549604513e3f0, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 12
+    clips:
+    - {fileID: 8300000, guid: 84da314635ffda54caa860472dc3e79b, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 1
+    clips:
+    - {fileID: 8300000, guid: 619dc7c5d33aadf44b518dada5ff43c6, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 9
+    clips:
+    - {fileID: 8300000, guid: fb3fe171e88ad844c966af9ab10dd03e, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 7
+    clips:
+    - {fileID: 8300000, guid: bd52648006b89a741be40720abe26293, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
+  - id: 6
+    clips:
+    - {fileID: 8300000, guid: f12873ce6aa686e4e85a6ae8c8dfc22c, type: 3}
+    volume: 0.584
+    pitchJitter: 0
+    positional: 0
   basePitch: 1
   musicClip: {fileID: 8300000, guid: b0c5fbba9f2e64042b29c4981b5ce6e1, type: 3}
-  musicVolume: 0.5
+  musicVolume: 0.042
 --- !u!1001 &831029367
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -20,7 +20,7 @@ public class SfxManager : NetworkBehaviour
 {
     public static SfxManager Instance { get; private set; }
 
-    public enum SfxId { Throw, Pickup, Steal, Push, PushHit, Score, CatAlert, CatPounce, UIClick, Horn, Stun, Footstep, Slide }
+    public enum SfxId { Throw, Pickup, Steal, Push, PushHit, Score, CatAlert, CatPounce, UIClick, TitleStart, Horn, Stun, Footstep, Slide }
 
     [System.Serializable]
     public class Entry
@@ -212,3 +212,4 @@ public class SfxManager : NetworkBehaviour
         if (_music != null) _music.volume = musicVolume;
     }
 }
+

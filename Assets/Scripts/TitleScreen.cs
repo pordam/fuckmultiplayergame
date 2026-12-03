@@ -142,6 +142,7 @@ public class TitleScreen : MonoBehaviour
     void Dismiss()
     {
         _dismissed = true;
+        SfxManager.Play(SfxManager.SfxId.TitleStart); // press-to-start click - assign clip in Inspector
         _canvas.enabled = false; // title off (component toggle â€” GameObject keeps running, harmless)
         SetLobbyVisible(true);
         StartCoroutine(CatPanSequence());
@@ -225,5 +226,6 @@ public class TitleScreen : MonoBehaviour
         }
     }
 }
+
 
 
