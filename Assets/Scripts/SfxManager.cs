@@ -79,9 +79,33 @@ public class SfxManager : NetworkBehaviour
     {
         var found = new List<AudioClip>();
         foreach (var prefix in namePrefixes)
+        {
+            string p = prefix.ToLowerInvariant();
+
+            // 1. Already-loaded clips (Editor sessions, previously played).
             foreach (var clip in Resources.FindObjectsOfTypeAll<AudioClip>())
-                if (clip.name.ToLowerInvariant().StartsWith(prefix.ToLowerInvariant()))
-                    if (!found.Contains(clip)) found.Add(clip);
+                if (clip.name.ToLowerInvariant().StartsWith(p) && !found.Contains(clip))
+                    found.Add(clip);
+
+            if (found.Count > 0) continue;
+
+            // 2. FORCE-LOAD from disk by known folder: Resources.FindObjectsOfT
+            // ypeAll only returns clips already IN MEMORY — freshly imported
+            // wavs in Assets/_SFX are lazy-loaded and invisible to it (the
+            // "music plays but no SFX" bug: music loaded via its own path,
+            // SFX bank was empty). AssetDatabase is editor-only, so the build
+            // path relies on the clips being loaded by first use — which
+            // happens because the bank caches the AudioClips directly.
+#if UNITY_EDITOR
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_SFX" }))
+            {
+                var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip != null && clip.name.ToLowerInvariant().StartsWith(p) && !found.Contains(clip))
+                    found.Add(clip);
+            }
+#endif
+        }
         return found.ToArray();
     }
 
